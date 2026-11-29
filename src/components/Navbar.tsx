@@ -130,7 +130,7 @@ export default function Navbar() {
           data-scrolled={scrolled}
         >
           {links.map((link) => {
-            const isActive = activeSection === link.href;
+            const isActive = pathname === "/" && activeSection === link.href;
             return (
               <Link
                 key={link.name}
@@ -145,8 +145,15 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Desktop Right Theme Toggle */}
-        <div className="hidden lg:flex items-center shrink-0">
+        {/* Desktop Right Resume + Theme Toggle */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <Link
+            href="/resume"
+            aria-current={pathname === "/resume" ? "page" : undefined}
+            className={`${styles.pillLink} ${pathname === "/resume" ? styles.pillLinkActive : ""}`}
+          >
+            Resume
+          </Link>
           <div className={styles.toggleShell} data-scrolled={scrolled}>
             <ThemeToggle />
           </div>
@@ -181,7 +188,7 @@ export default function Navbar() {
         <div id="mobile-navigation" className={`${styles.mobileMenu} lg:hidden`}>
           <div className={styles.mobileList}>
             {links.map((link) => {
-              const isActive = activeSection === link.href;
+              const isActive = pathname === "/" && activeSection === link.href;
               return (
                 <Link
                   key={link.name}
@@ -195,6 +202,15 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            <Link
+              href="/resume"
+              aria-current={pathname === "/resume" ? "page" : undefined}
+              onClick={() => setIsOpen(false)}
+              className={`${styles.mobileLink} ${pathname === "/resume" ? styles.mobileLinkActive : ""}`}
+            >
+              <span>Resume</span>
+              {pathname === "/resume" && <span className={styles.mobileDot} aria-hidden="true" />}
+            </Link>
           </div>
         </div>
       )}

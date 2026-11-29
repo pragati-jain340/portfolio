@@ -310,6 +310,10 @@ export default function HeroSection() {
               >
                 Explore research
               </Link>
+              <Link href="/resume" className={styles.secondaryLink}>
+                Resume
+                <span className="material-symbols-outlined" aria-hidden="true">description</span>
+              </Link>
             </div>
           </div>
         </div>
