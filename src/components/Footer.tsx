@@ -4,7 +4,7 @@ import { contactInfo } from "@/data/contact";
 
 export default function Footer() {
   return (
-    <footer className="bg-white dark:bg-slate-900 border-t border-slate-200/70 dark:border-slate-800 py-7 px-6 sm:py-8 lg:py-10 relative z-10 block">
+    <footer className="bg-white dark:bg-[#101116] border-t border-slate-200/70 dark:border-[#2d303a] py-7 px-6 sm:py-8 lg:py-10 relative z-10 block">
       <div className="max-w-[90rem] mx-auto flex flex-col sm:flex-row justify-between items-center gap-3.5 sm:gap-6">
         <Link href="/#home" className="footer-brand flex items-center gap-2.5">
           <Image src="/logo.webp" alt="PJ Logo" width={36} height={36} className="rounded-full" />

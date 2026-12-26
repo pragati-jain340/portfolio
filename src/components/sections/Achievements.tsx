@@ -1,152 +1,177 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { achievementsData } from "@/data/achievements";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { motion, useInView } from "motion/react";
+import { achievementsData as achievements, type Achievement } from "@/data/achievements";
 import styles from "./Achievements.module.css";
 
-export default function Achievements() {
-  const [activeIndex, setActiveIndex] = useState(0);
+const AUTO_CYCLE_MS = 6500;
+const SWIPE_PX = 36;
+const count = achievements.length;
+const ease = [0.22, 1, 0.36, 1] as const;
 
-  if (achievementsData.length === 0) {
-    return (
-      <section className={`portfolio-section ${styles.section}`} id="achievements">
-        <div className="max-w-6xl mx-auto text-center py-16">
-          <h2 className={styles.heading}>Achievements.</h2>
-          <p className="mt-4 text-text-light-secondary dark:text-text-dark-secondary">Coming soon...</p>
-        </div>
-      </section>
-    );
+/** How each photo lies in the pile, from the top one to the bottom one. */
+const POSES = [
+  { x: "0%", y: "0%", rotate: -2 },
+  { x: "13%", y: "-4%", rotate: 6 },
+  { x: "-13%", y: "-3%", rotate: -9 },
+  { x: "5%", y: "-10%", rotate: 12 },
+];
+const SQUARED = { x: "0%", y: "0%", rotate: 0 };
+
+/** The photo that is being moved by hand: to the back, or up to the top. */
+type Move = { index: number; to: "back" | "top" };
+
+function photoAnimation(index: number, active: number, move: Move | null, dealt: boolean) {
+  const depth = (index - active + count) % count;
+  const pose = dealt ? POSES[Math.min(depth, POSES.length - 1)] : SQUARED;
+  const zIndex = count - depth;
+  if (move?.index !== index) {
+    return { animate: { ...pose, zIndex }, transition: { duration: 0.55, ease, zIndex: { duration: 0 } } };
   }
+  const side = move.to === "back" ? 1 : -1;
+  const under = move.to === "back" ? count + 1 : 0;
+  return {
+    animate: {
+      x: [null, `${side * 40}%`, pose.x],
+      y: [null, "-6%", pose.y],
+      rotate: [null, side * 13, pose.rotate],
+      zIndex: [under, under, zIndex, zIndex],
+    },
+    transition: { duration: 0.75, ease: "easeInOut" as const, times: [0, 0.45, 1], zIndex: { duration: 0.75, times: [0, 0.45, 0.46, 1] } },
+  };
+}
 
-  const active = achievementsData[activeIndex] ?? achievementsData[0];
-  const totalLabel = String(achievementsData.length).padStart(2, "0");
+function Description({ description, keyPhrase }: Achievement) {
+  const [before, after] = description.split(keyPhrase);
+  return <p className={styles.description}>{before}<strong>{keyPhrase}</strong>{after}</p>;
+}
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let next = index;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      next = (index + 1) % achievementsData.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      next = (index - 1 + achievementsData.length) % achievementsData.length;
-    } else {
-      return;
-    }
+export default function Achievements() {
+  const [{ active, move }, setPile] = useState<{ active: number; move: Move | null }>({ active: 0, move: null });
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const swipeStart = useRef<number | null>(null);
+  const inView = useInView(stage, { amount: 0.3 });
+  const dealt = useInView(stage, { amount: 0.3, once: true });
+  const playing = inView && !hovered && !focused;
+
+  const next = () => setPile(({ active: top }) => ({ active: (top + 1) % count, move: { index: top, to: "back" } }));
+  const bringToTop = (index: number) => setPile({ active: index, move: { index, to: "top" } });
+  const previous = () => bringToTop((active - 1 + count) % count);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(next, AUTO_CYCLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, playing]);
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "ArrowRight") next();
+    else if (event.key === "ArrowLeft") previous();
+    else return;
     event.preventDefault();
-    setActiveIndex(next);
+  };
+
+  /** A sideways swipe turns the pile; a plain tap or click picks a photo. */
+  const releasePhoto = (event: PointerEvent, index: number) => {
+    if (swipeStart.current === null) return;
+    const distance = event.clientX - swipeStart.current;
+    swipeStart.current = null;
+    if (distance > SWIPE_PX) previous();
+    else if (distance < -SWIPE_PX || index === active) next();
+    else bringToTop(index);
   };
 
   return (
-    <section className={`portfolio-section ${styles.section}`} id="achievements">
+    <section className={`portfolio-section ${styles.section}`} id="achievements" aria-labelledby="achievements-heading">
       <div className={styles.container}>
-        {/* ── Top Header Row ── */}
-        <header className={styles.header}>
-          <div>
-            <span className={styles.eyebrow}>Honors &amp; Recognition</span>
-            <h2 className={styles.heading}>Achievements.</h2>
-            <p className={styles.subheading}>
-              Milestones along my research and engineering journey.
-            </p>
-          </div>
-          <div className={styles.counter} aria-live="polite">
-            <span>{active.watermark}</span>
-            <span className={styles.counterSep}>/</span>
-            <span>{totalLabel}</span>
-          </div>
-        </header>
+        <motion.header
+          className={styles.header}
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.45, ease }}
+        >
+          <span className={styles.eyebrow}>Honors &amp; Recognition</span>
+          <h2 id="achievements-heading" className={styles.heading}>Achievements.</h2>
+        </motion.header>
 
-        {/* ── Spotlight Body ── */}
-        <div id="achievement-spotlight-panel" role="tabpanel" className={styles.spotlight}>
-          <div key={active.id} className={styles.spotlightInner}>
-            {/* Left Copy */}
-            <div className={styles.copyCol}>
-              <span
-                className={styles.rankBadge}
-                data-winner={active.highlight ? "true" : undefined}
-              >
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  {active.icon}
-                </span>
-                <span>{active.rank}</span>
-              </span>
-
-              <p className={styles.org}>{active.organization}</p>
-              <h3 className={styles.title}>{active.title}.</h3>
-              <p className={styles.date}>{active.fullDate}</p>
-              <p className={styles.description}>{active.description}</p>
-
-              <div className={styles.ctaRow}>
-                {active.projectHref && active.projectLabel && (
-                  <Link href={active.projectHref} className={styles.ctaLink}>
-                    <span>Explore {active.projectLabel}</span>
-                    <span className={styles.ctaArrow} aria-hidden="true">→</span>
-                  </Link>
-                )}
-                {active.certificateUrl && (
-                  <a
-                    href={active.certificateUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.certLink}
-                  >
-                    <span className="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
-                    <span>{active.certificateLabel ?? "View Certificate"}</span>
-                    <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-                  </a>
-                )}
-              </div>
+        <div
+          ref={stage}
+          className={styles.stage}
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="Achievements"
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+          onPointerLeave={() => setHovered(false)}
+          onFocusCapture={() => setFocused(true)}
+          onBlurCapture={() => setFocused(false)}
+          onKeyDown={handleKeyDown}
+        >
+          <div className={styles.copy}>
+            {/* Every story shares one grid cell, so the section never changes height. */}
+            <div className={styles.stories}>
+              {achievements.map((item, index) => (
+                <article key={item.id} className={styles.story} data-active={index === active}>
+                  <p className={styles.rank} data-gold={item.highlight}>{item.rank}</p>
+                  <h3 className={styles.title}>{item.title}</h3>
+                  <p className={styles.meta}><span>{item.organization}</span> · {item.fullDate}</p>
+                  <Description {...item} />
+                  <div className={styles.actions}>
+                    {item.projectHref && (
+                      <Link href={item.projectHref} className={styles.primary}>
+                        Explore {item.projectLabel}
+                        <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                      </Link>
+                    )}
+                    {item.certificateUrl && (
+                      <a href={item.certificateUrl} target="_blank" rel="noopener noreferrer" className={item.projectHref ? styles.secondary : styles.primary}>
+                        {item.certificateLabel}
+                        <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
 
-            {/* Right Browser-Framed Visual Mat */}
-            <div className={styles.visualCol}>
-              <div className={styles.mat}>
-                <span className={styles.matCircle} aria-hidden="true" />
-                <div className={styles.browserFrame}>
-                  <div className={styles.browserBar} aria-hidden="true">
-                    <span className={styles.dot} />
-                    <span className={styles.dot} />
-                    <span className={styles.dot} />
-                  </div>
-                  <div className={styles.mediaBox}>
-                    <Image
-                      src={active.image}
-                      alt={active.imageAlt}
-                      fill
-                      sizes="(min-width: 1024px) 560px, 92vw"
-                      className={styles.mediaImg}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Bottom 3-Tab Switcher Rail ── */}
-        <div className={styles.bottomTabs} role="tablist" aria-label="Achievements selector">
-          {achievementsData.map((item, index) => {
-            const isSelected = index === activeIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls="achievement-spotlight-panel"
-                onClick={() => setActiveIndex(index)}
-                onKeyDown={(event) => handleKeyDown(event, index)}
-                className={styles.tabItem}
-              >
-                <span className={styles.tabLine} aria-hidden="true" />
-                <div className={styles.tabTop}>
-                  <span className={styles.tabNum}>{item.watermark}</span>
-                  <span className={styles.tabArrow} aria-hidden="true">↗</span>
-                </div>
-                <span className={styles.tabTitle}>{item.shortTitle ?? item.title}</span>
-                <span className={styles.tabMeta}>{item.tabMeta}</span>
+            <div className={styles.controls}>
+              <button type="button" onClick={previous} aria-label="Previous achievement">
+                <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
               </button>
-            );
-          })}
+              <p aria-live={playing ? "off" : "polite"}>{active + 1} of {count}</p>
+              <button type="button" onClick={next} aria-label="Next achievement">
+                <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.pile} data-no-stars>
+            {achievements.map((item, index) => (
+              <motion.div
+                key={item.id}
+                className={styles.photo}
+                data-top={index === active}
+                initial={false}
+                {...photoAnimation(index, active, move, dealt)}
+                onPointerDown={(event) => { if (event.button === 0) swipeStart.current = event.clientX; }}
+                onPointerUp={(event) => releasePhoto(event, index)}
+                onPointerCancel={() => { swipeStart.current = null; }}
+              >
+                <div className={styles.picture} data-emblem={item.emblem}>
+                  <Image src={item.image} alt={item.imageAlt} fill sizes="(min-width: 1024px) 440px, 72vw" draggable={false} />
+                </div>
+                <p className={styles.caption}>
+                  <span>{item.shortTitle ?? item.title}</span>
+                  <em>{item.shortRank}</em>
+                </p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

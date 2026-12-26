@@ -42,7 +42,7 @@ export default function ProjectDetail({
           </p>
           <ul className="flex flex-wrap gap-2" aria-label="Technologies used">
             {project.tags.map((tag) => (
-              <li key={tag} className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold dark:border-slate-700">
+              <li key={tag} className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold dark:border-[#2d303a]">
                 {tag}
               </li>
             ))}
@@ -55,7 +55,7 @@ export default function ProjectDetail({
                     href={project[field]}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-primary hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary dark:border-slate-700"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-primary hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary dark:border-[#2d303a]"
                   >
                     <span className="material-symbols-outlined text-lg" aria-hidden="true">{icon}</span>
                     {label}
@@ -68,7 +68,7 @@ export default function ProjectDetail({
 
         {project.image && (
           <figure className="space-y-3">
-            <div className="relative aspect-[3/2] max-h-[460px] overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700">
+            <div className="relative aspect-[3/2] max-h-[460px] overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-[#2d303a]">
               <Image
                 src={project.image}
                 alt={project.imageAlt ?? project.title}

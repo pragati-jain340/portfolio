@@ -2,8 +2,8 @@
   --project-surface: #fff;
   --project-border: #dce5eb;
   --project-muted: #475569;
-  --project-accent: #0f766e;
-  --project-selected: #ecf9f6;
+  --project-accent: #434db0;
+  --project-selected: #eceffc;
   display: grid;
   gap: 20px;
   padding-block: clamp(72px, 7.5vw, 108px) clamp(64px, 7vw, 100px);
@@ -11,11 +11,11 @@
 }
 
 :global(.dark) .section {
-  --project-surface: #172334;
-  --project-border: #334155;
-  --project-muted: #cbd5e1;
-  --project-accent: #5eead4;
-  --project-selected: #102e36;
+  --project-surface: #17191f;
+  --project-border: #2d303a;
+  --project-muted: #c9ced4;
+  --project-accent: #cdd4fd;
+  --project-selected: #252a4d;
 }
 
 .sectionTitle {
@@ -104,7 +104,7 @@
 .card:hover .image {
   transform: scale(1.03);
 }
-.fallbackIcon { color: #0f766e; font-size: 52px; }
+.fallbackIcon { color: #434db0; font-size: 52px; }
 
 .copy {
   display: flex;
@@ -172,7 +172,7 @@
 .toggleBtn:hover {
   border-color: var(--project-accent);
   background: var(--project-selected);
-  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.12);
+  box-shadow: 0 10px 24px rgba(82, 93, 196, 0.12);
   transform: translateY(-1px);
 }
 

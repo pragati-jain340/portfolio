@@ -2,7 +2,7 @@
   --timeline-progress: 0;
   --timeline-tip: 0px;
   --timeline-length: calc(100% - 56px);
-  --timeline-accent: #0d9488;
+  --timeline-accent: #525dc4;
   --timeline-text: #1f2937;
   --timeline-muted: #64748b;
   --timeline-surface: #f8fafc;
@@ -13,11 +13,11 @@
 }
 
 :global(.dark) .timeline {
-  --timeline-accent: #2dd4bf;
-  --timeline-text: #f1f5f9;
-  --timeline-muted: #cbd5e1;
-  --timeline-surface: #172334;
-  --timeline-border: #334155;
+  --timeline-accent: #b8c1fa;
+  --timeline-text: #f5f6f7;
+  --timeline-muted: #c9ced4;
+  --timeline-surface: #17191f;
+  --timeline-border: #2d303a;
 }
 
 .entries {
@@ -99,7 +99,7 @@
   border-radius: 16px 16px 4px 16px;
   background: var(--timeline-surface);
   color: var(--timeline-text);
-  box-shadow: 0 8px 26px #0d94881a;
+  box-shadow: 0 8px 26px #525dc41a;
   font-size: 13.5px;
   font-weight: 550;
   line-height: 1.45;
@@ -189,7 +189,7 @@
 
 .entry[data-active="true"] .card:hover {
   border-color: var(--card-accent);
-  box-shadow: 0 10px 30px #0d94880d;
+  box-shadow: 0 10px 30px #525dc40d;
 }
 
 .entry[data-current="true"] .point {
@@ -211,7 +211,7 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #0d948812;
+  background: #525dc412;
   color: var(--timeline-accent);
 }
 
@@ -219,7 +219,7 @@
   padding: 7px 12px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--card-accent) 10%, transparent);
-  color: color-mix(in srgb, var(--card-accent) 82%, #000);
+  color: color-mix(in srgb, var(--card-accent) 74%, #000);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.5;
@@ -292,8 +292,8 @@
   padding: 7px 14px;
   border: 1px solid var(--timeline-border);
   border-radius: 999px;
-  background: #0d94880d;
-  color: #0f766e;
+  background: #525dc40d;
+  color: #434db0;
   font-size: 13px;
   font-weight: 650;
   text-decoration: none;
@@ -305,7 +305,7 @@
 }
 
 .certificateLink:hover {
-  background: #0d94881a;
+  background: #525dc41a;
   border-color: var(--timeline-accent);
   transform: translateY(-1px);
 }
@@ -316,7 +316,7 @@
 }
 
 :global(.dark) .certificateLink {
-  color: #5eead4;
+  color: #cdd4fd;
 }
 
 @media (max-width: 767px) {
@@ -343,7 +343,7 @@
     padding: 5px 11px;
     border: 1px solid var(--timeline-border);
     border-radius: 999px;
-    background: #0d94880d;
+    background: #525dc40d;
     color: var(--timeline-accent);
     font-size: 12px;
     font-weight: 650;
@@ -351,7 +351,7 @@
     transition: background-color 180ms ease, border-color 180ms ease;
   }
   .expandButton:hover {
-    background: #0d94881a;
+    background: #525dc41a;
     border-color: var(--timeline-accent);
   }
   .expandButton:focus-visible {

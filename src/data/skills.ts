@@ -19,7 +19,7 @@ export const skillCategories: SkillCategory[] = [
     id: "core-ai-ml",
     title: "Core AI / ML",
     icon: "psychology",
-    accent: "#0f766e",
+    accent: "#434db0",
     skills: [
       { name: "Python", logo: "python.svg", usedIn: ["Agenda AI", "NewsSure", "Hand Tracking"] },
       { name: "Deep Learning", logo: "deep-learning.svg", usedIn: ["IIT BHU", "DKD-Qwen"] },
@@ -68,7 +68,7 @@ export const skillCategories: SkillCategory[] = [
     id: "data-visualization",
     title: "Data / Visualization",
     icon: "bar_chart",
-    accent: "#2563eb",
+    accent: "#0f766e",
     skills: [
       { name: "NumPy", logo: "numpy.svg" },
       { name: "Pandas", logo: "pandas.svg" },

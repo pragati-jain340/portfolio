@@ -1,200 +1,45 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { certificationsData, type Certification } from "@/data/certifications";
+import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { AnimatePresence, motion, useInView } from "motion/react";
+import { certificationsData as certificates } from "@/data/certifications";
 import styles from "./Certifications.module.css";
 
 const AUTO_CYCLE_MS = 5500;
-
-function HolographicPass({ cert }: { cert: Certification }) {
-  const rawX = useMotionValue(0.5);
-  const rawY = useMotionValue(0.5);
-
-  const springX = useSpring(rawX, { stiffness: 260, damping: 24 });
-  const springY = useSpring(rawY, { stiffness: 260, damping: 24 });
-
-  const rotateX = useTransform(springY, [0, 1], [7, -7]);
-  const rotateY = useTransform(springX, [0, 1], [-8, 8]);
-
-  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    rawX.set((event.clientX - rect.left) / rect.width);
-    rawY.set((event.clientY - rect.top) / rect.height);
-  };
-
-  const handleMouseLeave = () => {
-    rawX.set(0.5);
-    rawY.set(0.5);
-  };
-
-  return (
-    <div
-      className={styles.stagePerspective}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-    >
-      {/* Stacked deck depth cards peeking behind */}
-      <span className={styles.deckLayerBack} aria-hidden="true" />
-      <span className={styles.deckLayerMid} aria-hidden="true" />
-
-      <motion.div
-        className={styles.passCard}
-        style={{
-          rotateX,
-          rotateY,
-          transformStyle: "preserve-3d",
-        }}
-      >
-        {/* Persistent frame decorations (no flicker on switch) */}
-        <span className={styles.borderBeam} aria-hidden="true" />
-        <span className={styles.gridPattern} aria-hidden="true" />
-        <motion.span
-          className={styles.autoShimmer}
-          animate={{ x: ["-130%", "230%"] }}
-          transition={{
-            repeat: Infinity,
-            repeatDelay: 4,
-            duration: 1.5,
-            ease: "easeInOut",
-          }}
-          aria-hidden="true"
-        />
-
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div
-            key={cert.id}
-            className={styles.passContent}
-            initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -14, filter: "blur(4px)" }}
-            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {/* Top Bar: Issuer + Animated Seal */}
-            <div className={styles.passTop}>
-              <div className={styles.issuerBadge}>
-                <span className={styles.issuerPulse} aria-hidden="true" />
-                <span>{cert.issuer}</span>
-              </div>
-
-              <div className={styles.sealWrap}>
-                <motion.span
-                  className={styles.sealRing}
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 16, ease: "linear" }}
-                  aria-hidden="true"
-                />
-                <motion.span
-                  className={styles.sealRingInner}
-                  animate={{ rotate: -360 }}
-                  transition={{ repeat: Infinity, duration: 24, ease: "linear" }}
-                  aria-hidden="true"
-                />
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  {cert.icon}
-                </span>
-              </div>
-            </div>
-
-            {/* Center: Credential Title + Staggered Skill Chips */}
-            <div className={styles.passBody}>
-              <span className={styles.passCategory}>{cert.category}</span>
-              <h3 className={styles.passTitle}>{cert.title}</h3>
-              <ul className={styles.passSkills} aria-label="Skills covered">
-                {cert.skills.map((skill, idx) => (
-                  <motion.li
-                    key={skill}
-                    className={styles.passSkill}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.28,
-                      delay: 0.06 + idx * 0.04,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    {skill}
-                  </motion.li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Bottom Bar: Serial + Crisp Open CTA */}
-            <div className={styles.passFooter}>
-              <span className={styles.serialCode}>
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  verified
-                </span>
-                CERT // {cert.index} · VERIFIED
-              </span>
-              <motion.a
-                href={cert.certificateUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.04, y: -1 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 450, damping: 24 }}
-                className={styles.openBtn}
-                aria-label={`Open ${cert.title} certificate by ${cert.issuer}`}
-              >
-                <span>Open Certificate</span>
-                <svg
-                  className={styles.openArrow}
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M7 17L17 7" />
-                  <path d="M7 7h10v10" />
-                </svg>
-              </motion.a>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
-    </div>
-  );
-}
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Certifications() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const activeCert = certificationsData[activeIndex] ?? certificationsData[0];
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [open, setOpen] = useState(false);
+  const vault = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const inView = useInView(vault, { amount: 0.3 });
+  const cert = certificates[active] ?? certificates[0];
+  const playing = inView && !hovered && !focused && !open;
 
   useEffect(() => {
-    if (isPaused) return;
-    const timer = window.setTimeout(() => {
-      setActiveIndex((prev) => (prev + 1) % certificationsData.length);
-    }, AUTO_CYCLE_MS);
+    if (!playing) return;
+    const timer = window.setTimeout(() => setActive((current) => (current + 1) % certificates.length), AUTO_CYCLE_MS);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, isPaused]);
+  }, [active, playing]);
 
-  const handleKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
+  const showCertificate = () => {
+    setOpen(true);
+    dialog.current?.showModal();
+  };
+
+  const navigate = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let next = index;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-      next = (index + 1) % certificationsData.length;
-    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-      next = (index - 1 + certificationsData.length) % certificationsData.length;
-    } else {
-      return;
-    }
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % certificates.length;
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + certificates.length) % certificates.length;
+    else return;
     event.preventDefault();
-    setActiveIndex(next);
+    setActive(next);
+    tabs.current[next]?.focus({ preventScroll: true });
   };
 
   return (
@@ -202,136 +47,136 @@ export default function Certifications() {
       className={`portfolio-section ${styles.section}`}
       id="certifications"
       aria-labelledby="certifications-heading"
+      style={{ "--accent": cert.accent } as CSSProperties}
     >
-        <div className={styles.container}>
-          <motion.header
-            className={styles.header}
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div>
-              <span className={styles.eyebrow}>Credentials &amp; Learning</span>
-              <h2 id="certifications-heading" className={styles.heading}>
-                Certifications.
-              </h2>
+      <div className={styles.container}>
+        <motion.header
+          className={styles.header}
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.45, ease }}
+        >
+          <span className={styles.eyebrow}>Credentials &amp; Learning</span>
+          <h2 id="certifications-heading" className={styles.heading}>Certifications.</h2>
+        </motion.header>
+
+        <motion.div
+          ref={vault}
+          className={styles.vault}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.5, ease }}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+          onPointerLeave={() => setHovered(false)}
+          onFocusCapture={() => setFocused(true)}
+          onBlurCapture={() => setFocused(false)}
+        >
+          <div className={styles.card} id="certificate-panel" role="tabpanel" aria-labelledby={`certificate-tab-${cert.id}`}>
+            <span className={styles.pattern} aria-hidden="true" />
+            <span className={styles.shimmer} aria-hidden="true" />
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={cert.id}
+                className={styles.content}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.36, ease }}
+              >
+                <div className={styles.intro}>
+                  <p className={styles.issuer}>
+                    <span className={styles.logo}><Image src={cert.logo} alt="" width={36} height={36} /></span>
+                    {cert.issuer}
+                  </p>
+                  <h3 className={styles.title}>{cert.title}</h3>
+                </div>
+
+                <ul className={styles.skills} aria-label="Skills covered">
+                  {cert.skills.map((skill) => <li key={skill}>{skill}</li>)}
+                </ul>
+
+                <button type="button" className={styles.preview} onClick={showCertificate} aria-label={`View the ${cert.title} certificate larger`}>
+                  <Image src={`/certificates/${cert.image}-small.webp`} alt="" width={cert.imageWidth} height={cert.imageHeight} />
+                  <span className={styles.zoom} aria-hidden="true">
+                    <span className="material-symbols-outlined">zoom_in</span>
+                  </span>
+                </button>
+
+                <div className={styles.footer}>
+                  <p className={styles.facts}>
+                    {cert.facts.map((fact, index) => <span key={fact} data-result={index > 0}>{fact}</span>)}
+                  </p>
+                  <button type="button" className={styles.openButton} onClick={showCertificate}>View certificate</button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className={styles.list} role="tablist" aria-label="Select a certification">
+            {certificates.map((item, index) => {
+              const selected = index === active;
+              return (
+                <button
+                  key={item.id}
+                  ref={(element) => { tabs.current[index] = element; }}
+                  id={`certificate-tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls="certificate-panel"
+                  aria-label={`${item.title}, ${item.issuer}`}
+                  tabIndex={selected ? 0 : -1}
+                  className={styles.item}
+                  style={{ "--accent": item.accent } as CSSProperties}
+                  onClick={() => setActive(index)}
+                  onKeyDown={(event) => navigate(event, index)}
+                >
+                  {selected && playing && (
+                    <span className={styles.progress} style={{ animationDuration: `${AUTO_CYCLE_MS}ms` }} aria-hidden="true" />
+                  )}
+                  <span className={styles.itemLogo}><Image src={item.logo} alt="" width={36} height={36} /></span>
+                  <span className={styles.itemText}>
+                    <span className={styles.itemTitle}>{item.title}</span>
+                    <span className={styles.itemIssuer}>{item.issuer} · {item.category}</span>
+                  </span>
+                  <span className={styles.itemShort}>{item.shortTitle}</span>
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
+      </div>
+
+      <dialog
+        ref={dialog}
+        className={styles.dialog}
+        aria-label={`${cert.title} certificate`}
+        onClose={() => setOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
+      >
+        {open && (
+          <div className={styles.dialogBody}>
+            <div className={styles.dialogBar}>
+              <p>{cert.title} <span>{cert.issuer}</span></p>
+              <a href={cert.certificateUrl} target="_blank" rel="noopener noreferrer">
+                Open original
+                <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              </a>
+              <button type="button" onClick={() => dialog.current?.close()} aria-label="Close certificate">
+                <span className="material-symbols-outlined" aria-hidden="true">close</span>
+              </button>
             </div>
-            <div className={styles.counterWrap}>
-              <span className={styles.counter} aria-live="polite">
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={activeCert.index}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2 }}
-                    className={styles.counterActive}
-                  >
-                    {activeCert.index}
-                  </motion.span>
-                </AnimatePresence>
-                <span className={styles.counterSlash}>/</span>
-                <span>{String(certificationsData.length).padStart(2, "0")}</span>
-              </span>
-            </div>
-          </motion.header>
-
-          <motion.div
-            className={styles.vaultGrid}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            onFocusCapture={() => setIsPaused(true)}
-            onBlurCapture={() => setIsPaused(false)}
-          >
-            {/* Left: 3D Tilt Holographic Credential Pass */}
-            <HolographicPass cert={activeCert} />
-
-            {/* Right: Interactive Credential Selector Stack */}
-            <div
-              className={styles.selectorList}
-              role="tablist"
-              aria-label="Select a certification"
-            >
-              {certificationsData.map((cert, index) => {
-                const isSelected = index === activeIndex;
-                return (
-                  <motion.button
-                    key={cert.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveIndex(index)}
-                    onKeyDown={(e) => handleKeyDown(e, index)}
-                    whileHover={{ x: 3 }}
-                    whileTap={{ scale: 0.99 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 30 }}
-                    className={styles.selectorItem}
-                    data-active={isSelected}
-                  >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="active-cert-bg"
-                        className={styles.selectorActiveBg}
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 32,
-                        }}
-                      />
-                    )}
-
-                    {/* Auto-cycle progress bar on active item */}
-                    {isSelected && !isPaused && (
-                      <motion.span
-                        key={`progress-${cert.id}`}
-                        className={styles.progressBar}
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{
-                          duration: AUTO_CYCLE_MS / 1000,
-                          ease: "linear",
-                        }}
-                        aria-hidden="true"
-                      />
-                    )}
-
-                    <span className={styles.selectorIcon}>
-                      <span className="material-symbols-outlined" aria-hidden="true">
-                        {cert.icon}
-                      </span>
-                    </span>
-
-                    <span className={styles.selectorText}>
-                      <span className={styles.selectorTitle}>{cert.title}</span>
-                      <span className={styles.selectorIssuer}>
-                        {cert.issuer} · {cert.category}
-                      </span>
-                    </span>
-
-                    <svg
-                      className={styles.selectorChevron}
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 12h14" />
-                      <path d="m12 5 7 7-7 7" />
-                    </svg>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </motion.div>
-        </div>
-      </section>
+            <Image
+              src={`/certificates/${cert.image}.webp`}
+              alt={`${cert.title} certificate from ${cert.issuer}`}
+              width={cert.imageWidth}
+              height={cert.imageHeight}
+            />
+          </div>
+        )}
+      </dialog>
+    </section>
   );
 }

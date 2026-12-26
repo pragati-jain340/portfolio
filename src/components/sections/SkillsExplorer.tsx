@@ -6,7 +6,7 @@ import SkillPills from "./SkillPills";
 import styles from "./SkillsExplorer.module.css";
 
 export default function SkillsExplorer({ categories }: { categories: SkillCategory[] }) {
-  const filters: SkillCategory[] = [{ id: "all-skills", title: "All skills", icon: "apps", accent: "#0f766e", skills: [] }, ...categories];
+  const filters: SkillCategory[] = [{ id: "all-skills", title: "All skills", icon: "apps", accent: "#434db0", skills: [] }, ...categories];
   // Opens on the first category; "All skills" (0) stays one click away on wide screens.
   const [selected, setSelected] = useState(categories.length > 0 ? 1 : 0);
   const root = useRef<HTMLDivElement>(null);

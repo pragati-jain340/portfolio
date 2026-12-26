@@ -26,14 +26,14 @@
 @media (max-width: 1023px) {
   .bar[data-scrolled="true"] {
     padding: 5px 12px;
-    border-color: rgba(16, 36, 49, 0.1);
+    border-color: rgba(23, 26, 44, 0.1);
     background: #ffffff;
-    box-shadow: 0 6px 20px rgba(16, 36, 49, 0.08);
+    box-shadow: 0 6px 20px rgba(23, 26, 44, 0.08);
   }
 
   :global(.dark) .bar[data-scrolled="true"] {
-    border-color: rgba(148, 163, 184, 0.18);
-    background: #0f172a;
+    border-color: rgba(170, 175, 182, 0.18);
+    background: #101116;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
   }
 
@@ -53,28 +53,28 @@
 .pill {
   padding: 4px;
   border-radius: 9999px;
-  border: 1px solid rgba(16, 36, 49, 0.08);
+  border: 1px solid rgba(23, 26, 44, 0.08);
   background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 2px 12px rgba(16, 36, 49, 0.04);
+  box-shadow: 0 2px 12px rgba(23, 26, 44, 0.04);
   transition: background-color 200ms ease, border-color 200ms ease,
     box-shadow 200ms ease;
 }
 
 .pill[data-scrolled="true"] {
   background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(16, 36, 49, 0.12);
-  box-shadow: 0 6px 20px rgba(16, 36, 49, 0.08);
+  border-color: rgba(23, 26, 44, 0.12);
+  box-shadow: 0 6px 20px rgba(23, 26, 44, 0.08);
 }
 
 :global(.dark) .pill {
-  border-color: rgba(148, 163, 184, 0.14);
-  background: rgba(17, 24, 39, 0.76);
+  border-color: rgba(170, 175, 182, 0.14);
+  background: rgba(7, 8, 11, 0.76);
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
 }
 
 :global(.dark) .pill[data-scrolled="true"] {
-  background: rgba(17, 24, 39, 0.94);
-  border-color: rgba(148, 163, 184, 0.22);
+  background: rgba(7, 8, 11, 0.94);
+  border-color: rgba(170, 175, 182, 0.22);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
 
@@ -88,38 +88,38 @@
 }
 
 :global(.dark) .pillLink {
-  color: #94a3b8;
+  color: #a1a8b0;
 }
 
 .pillLink:hover {
-  color: #102431;
-  background: rgba(13, 148, 136, 0.06);
+  color: #171a2c;
+  background: rgba(82, 93, 196, 0.06);
 }
 
 :global(.dark) .pillLink:hover {
-  color: #f1f5f9;
-  background: rgba(45, 212, 191, 0.08);
+  color: #f5f6f7;
+  background: rgba(184, 193, 250, 0.08);
 }
 
 .pillLinkActive {
-  color: #0f766e;
+  color: #434db0;
   font-weight: 650;
-  background: rgba(13, 148, 136, 0.12);
+  background: rgba(82, 93, 196, 0.12);
 }
 
 :global(.dark) .pillLinkActive {
-  color: #5eead4;
-  background: rgba(45, 212, 191, 0.15);
+  color: #cdd4fd;
+  background: rgba(184, 193, 250, 0.15);
 }
 
 .pillLinkActive:hover {
-  color: #0f766e;
-  background: rgba(13, 148, 136, 0.16);
+  color: #434db0;
+  background: rgba(82, 93, 196, 0.16);
 }
 
 :global(.dark) .pillLinkActive:hover {
-  color: #5eead4;
-  background: rgba(45, 212, 191, 0.2);
+  color: #cdd4fd;
+  background: rgba(184, 193, 250, 0.2);
 }
 
 .toggleShell,
@@ -128,7 +128,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  border: 1px solid rgba(16, 36, 49, 0.08);
+  border: 1px solid rgba(23, 26, 44, 0.08);
   background: rgba(255, 255, 255, 0.8);
   transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
@@ -136,39 +136,39 @@
 .menuButton {
   width: 36px;
   height: 36px;
-  color: #102431;
+  color: #171a2c;
   cursor: pointer;
 }
 
 .menuButton[data-open="true"] {
-  border-color: rgba(13, 148, 136, 0.28);
-  background: rgba(13, 148, 136, 0.1);
-  color: #0f766e;
+  border-color: rgba(82, 93, 196, 0.28);
+  background: rgba(82, 93, 196, 0.1);
+  color: #434db0;
 }
 
 .toggleShell[data-scrolled="true"],
 .menuButton[data-scrolled="true"] {
   background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(16, 36, 49, 0.12);
+  border-color: rgba(23, 26, 44, 0.12);
 }
 
 :global(.dark) .toggleShell,
 :global(.dark) .menuButton {
-  border-color: rgba(148, 163, 184, 0.16);
-  background: rgba(17, 24, 39, 0.8);
-  color: #e2e8f0;
+  border-color: rgba(170, 175, 182, 0.16);
+  background: rgba(7, 8, 11, 0.8);
+  color: #e4e7ea;
 }
 
 :global(.dark) .menuButton[data-open="true"] {
-  border-color: rgba(45, 212, 191, 0.35);
-  background: rgba(45, 212, 191, 0.14);
-  color: #5eead4;
+  border-color: rgba(184, 193, 250, 0.35);
+  background: rgba(184, 193, 250, 0.14);
+  color: #cdd4fd;
 }
 
 :global(.dark) .toggleShell[data-scrolled="true"],
 :global(.dark) .menuButton[data-scrolled="true"] {
-  background: rgba(17, 24, 39, 0.94);
-  border-color: rgba(148, 163, 184, 0.24);
+  background: rgba(7, 8, 11, 0.94);
+  border-color: rgba(170, 175, 182, 0.24);
 }
 
 /* ── Compact Mobile Top-Right Popover ── */
@@ -179,16 +179,16 @@
   width: 196px;
   padding: 6px;
   border-radius: 16px;
-  border: 1px solid rgba(16, 36, 49, 0.1);
+  border: 1px solid rgba(23, 26, 44, 0.1);
   background: #ffffff;
-  box-shadow: 0 16px 36px rgba(16, 36, 49, 0.14);
+  box-shadow: 0 16px 36px rgba(23, 26, 44, 0.14);
   transform-origin: top right;
   animation: mobile-menu-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :global(.dark) .mobileMenu {
-  border-color: rgba(148, 163, 184, 0.18);
-  background: #0f172a;
+  border-color: rgba(170, 175, 182, 0.18);
+  background: #101116;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
@@ -222,39 +222,39 @@
 }
 
 .mobileLink:hover {
-  color: #102431;
-  background: rgba(13, 148, 136, 0.06);
+  color: #171a2c;
+  background: rgba(82, 93, 196, 0.06);
 }
 
 :global(.dark) .mobileLink {
-  color: #cbd5e1;
+  color: #c9ced4;
 }
 
 :global(.dark) .mobileLink:hover {
   color: #f8fafc;
-  background: rgba(45, 212, 191, 0.08);
+  background: rgba(184, 193, 250, 0.08);
 }
 
 .mobileLinkActive {
-  background: rgba(13, 148, 136, 0.11);
-  color: #0f766e;
+  background: rgba(82, 93, 196, 0.11);
+  color: #434db0;
   font-weight: 650;
 }
 
 :global(.dark) .mobileLinkActive {
-  background: rgba(45, 212, 191, 0.14);
-  color: #5eead4;
+  background: rgba(184, 193, 250, 0.14);
+  color: #cdd4fd;
 }
 
 .mobileDot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #0d9488;
+  background: #525dc4;
 }
 
 :global(.dark) .mobileDot {
-  background: #2dd4bf;
+  background: #b8c1fa;
 }
 
 .brand img {
@@ -280,7 +280,7 @@
 
 .toggle:is(:hover, :focus-visible) {
   color: var(--color-primary);
-  background-color: #0d948812;
+  background-color: #525dc412;
 }
 
 .toggle svg {

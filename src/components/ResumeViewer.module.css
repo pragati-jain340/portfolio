@@ -1,24 +1,24 @@
 .section {
-  --res-text: #102431;
+  --res-text: #171a2c;
   --res-muted: #526373;
   --res-surface: rgba(255, 255, 255, 0.9);
-  --res-mat: #e5f2ef;
-  --res-border: rgba(16, 36, 49, 0.12);
-  --res-accent: #0f766e;
-  --res-accent-bright: #0d9488;
-  --res-wash: rgba(13, 148, 136, 0.1);
+  --res-mat: #e8eaf8;
+  --res-border: rgba(23, 26, 44, 0.12);
+  --res-accent: #434db0;
+  --res-accent-bright: #525dc4;
+  --res-wash: rgba(82, 93, 196, 0.1);
   padding: clamp(82px, 8vw, 96px) 16px 32px;
 }
 
 :global(.dark) .section {
-  --res-text: #f1f5f9;
-  --res-muted: #94a3b8;
-  --res-surface: rgba(23, 35, 52, 0.86);
-  --res-mat: rgba(20, 184, 166, 0.1);
-  --res-border: rgba(148, 163, 184, 0.18);
-  --res-accent: #5eead4;
-  --res-accent-bright: #2dd4bf;
-  --res-wash: rgba(45, 212, 191, 0.14);
+  --res-text: #f5f6f7;
+  --res-muted: #a1a8b0;
+  --res-surface: rgba(23, 25, 31, 0.86);
+  --res-mat: rgba(125, 137, 220, 0.1);
+  --res-border: rgba(170, 175, 182, 0.18);
+  --res-accent: #cdd4fd;
+  --res-accent-bright: #b8c1fa;
+  --res-wash: rgba(184, 193, 250, 0.14);
 }
 
 .container {
@@ -104,7 +104,7 @@
   border: 1px solid var(--res-border);
   background: var(--res-surface);
   backdrop-filter: blur(10px);
-  box-shadow: 0 12px 32px rgba(16, 36, 49, 0.06);
+  box-shadow: 0 12px 32px rgba(23, 26, 44, 0.06);
 }
 
 .eyebrow {
@@ -182,19 +182,19 @@
 }
 
 .primaryBtn {
-  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  background: linear-gradient(135deg, #525dc4 0%, #434db0 100%);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.28);
+  box-shadow: 0 6px 18px rgba(82, 93, 196, 0.28);
 }
 
 :global(.dark) .primaryBtn {
-  background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
-  color: #0b1622;
+  background: linear-gradient(135deg, #b8c1fa 0%, #a9b4f7 100%);
+  color: #12163d;
 }
 
 .primaryBtn:hover {
   filter: brightness(1.06);
-  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.38);
+  box-shadow: 0 10px 24px rgba(82, 93, 196, 0.38);
 }
 
 .secondaryBtn {
@@ -205,8 +205,8 @@
 
 .secondaryBtn:hover {
   border-color: var(--res-accent-bright);
-  background: rgba(13, 148, 136, 0.16);
-  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.14);
+  background: rgba(82, 93, 196, 0.16);
+  box-shadow: 0 6px 16px rgba(82, 93, 196, 0.14);
 }
 
 .highlights {
@@ -227,7 +227,7 @@
 }
 
 .highlightItem:hover {
-  border-color: rgba(13, 148, 136, 0.35);
+  border-color: rgba(82, 93, 196, 0.35);
 }
 
 .highlightLabel {
@@ -271,7 +271,7 @@
   display: none;
   padding: clamp(8px, 1.2vw, 12px);
   border-radius: 20px;
-  border: 1px solid rgba(13, 148, 136, 0.18);
+  border: 1px solid rgba(82, 93, 196, 0.18);
   background: var(--res-mat);
 }
 
@@ -287,7 +287,7 @@
   border-radius: 14px;
   border: 1px solid var(--res-border);
   background: #323639;
-  box-shadow: 0 16px 40px rgba(16, 36, 49, 0.12);
+  box-shadow: 0 16px 40px rgba(23, 26, 44, 0.12);
 }
 
 .desktopFrameWrap {

@@ -20,7 +20,7 @@ export const researchData: ResearchItem[] = [
   {
     id: "neurips-lagps",
     title: "From Rules to Pixels (LaGPS)",
-    accent: "#0f766e",
+    accent: "#434db0",
     institution: "NeurIPS MusIML Workshop",
     period: "Sept 2025",
     description: [

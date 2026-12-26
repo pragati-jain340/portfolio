@@ -12,10 +12,10 @@
 }
 
 :global(.dark) .grid {
-  --education-text: #f1f5f9;
-  --education-muted: #cbd5e1;
-  --education-surface: #172334;
-  --education-border: #334155;
+  --education-text: #f5f6f7;
+  --education-muted: #c9ced4;
+  --education-surface: #17191f;
+  --education-border: #2d303a;
 }
 
 .item {

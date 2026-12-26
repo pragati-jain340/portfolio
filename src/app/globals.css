@@ -2,6 +2,50 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Keeps the sky layer above the page colour but behind everything else. */
+body {
+  isolation: isolate;
+}
+
+/* The quiet night sky from the intro video: a soft light that stays on screen. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 70% at 50% 0%, rgba(125, 137, 220, 0.2), transparent 70%),
+    radial-gradient(ellipse 40% 60% at 100% 100%, rgba(125, 137, 220, 0.14), transparent 70%),
+    radial-gradient(ellipse 40% 60% at 0% 100%, rgba(125, 137, 220, 0.14), transparent 70%);
+}
+
+.dark .sky {
+  background:
+    radial-gradient(ellipse 45% 75% at 50% 0%, rgba(150, 152, 170, 0.24), transparent 70%),
+    radial-gradient(ellipse 45% 55% at 100% 100%, rgba(125, 137, 220, 0.1), transparent 70%);
+}
+
+/* Stars belong to the page, so they scroll with it and never slide behind text. */
+.stars {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  fill: rgb(82 93 196 / 0.65);
+  pointer-events: none;
+}
+
+/* Photos may slide past the screen edge without making the page wider. */
+main {
+  overflow-x: clip;
+}
+
+.dark .stars {
+  fill: #fff;
+}
+
 html:has(.intro-loader) {
   overflow: hidden;
 }
@@ -13,7 +57,7 @@ html:has(.intro-loader) {
   display: grid;
   place-items: center;
   overflow: hidden;
-  color: #102431;
+  color: #171a2c;
   isolation: isolate;
 }
 
@@ -30,16 +74,16 @@ html:has(.intro-loader) {
 .intro-loader::after {
   content: "";
   z-index: -1;
-  background: #0d9488;
+  background: #525dc4;
 }
 
 .intro-loader::after {
-  background: #b6e4de;
+  background: #dbdffa;
 }
 
 .intro-loader__sheet {
   overflow: hidden;
-  background: #fbffff;
+  background: #fcfcff;
 }
 
 .intro-loader[data-phase="exiting"] {
@@ -69,8 +113,8 @@ html:has(.intro-loader) {
   right: 1.5rem;
   bottom: 1.5rem;
   padding: 0.5rem 1rem;
-  border: 1px solid #10243140;
-  background: #fbffffcc;
+  border: 1px solid #171a2c40;
+  background: #fcfcffcc;
   border-radius: 999px;
   font-size: 0.875rem;
   cursor: pointer;
@@ -78,8 +122,8 @@ html:has(.intro-loader) {
 
 .intro-loader__skip:hover,
 .intro-loader__skip:focus-visible {
-  background: #0d948815;
-  outline: 2px solid #0d9488;
+  background: #525dc415;
+  outline: 2px solid #525dc4;
   outline-offset: 4px;
 }
 
@@ -116,7 +160,7 @@ html:has(.intro-loader) {
   content: "";
   position: absolute;
   inset: -6px;
-  border: 1px solid #0d948840;
+  border: 1px solid #525dc440;
   border-radius: inherit;
   opacity: 0;
   transform: scale(0.7);
@@ -130,7 +174,7 @@ html:has(.intro-loader) {
   left: 50%;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #0f766e;
+  background: #434db0;
   color: white;
   font-size: 12px;
   font-weight: 500;
@@ -143,8 +187,8 @@ html:has(.intro-loader) {
 
 .footer-social:is(:hover, :focus-visible) {
   color: white;
-  background-color: #0d9488;
-  box-shadow: 0 8px 22px #0d948833;
+  background-color: #525dc4;
+  box-shadow: 0 8px 22px #525dc433;
   transform: translateY(-5px);
 }
 
@@ -177,7 +221,7 @@ html:has(.intro-loader) {
 
 .footer-social:focus-visible,
 .footer-brand:focus-visible {
-  outline: 2px solid #0d9488;
+  outline: 2px solid #525dc4;
   outline-offset: 5px;
 }
 
@@ -218,26 +262,27 @@ html:has(.intro-loader) {
   }
 
   :root {
-    --color-primary: #0D9488;
-    --color-primary-hover: #0F766E;
-    --color-dark-primary: #14B8A6;
-    --color-dark-primary-hover: #0D9488;
+    --color-primary: #525dc4;
+    --color-primary-hover: #434db0;
+    --color-dark-primary: #a9b4f7;
+    --color-dark-primary-hover: #525dc4;
 
-    --color-background-light: #F2F7F6;
-    --color-background-dark: #111827;
+    --color-background-light: #f5f6fb;
+    --color-background-dark: #07080b;
 
     --color-text-light-primary: #1F2937;
-    --color-text-light-secondary: #6B7280;
-    --color-text-dark-primary: #E5E7EB;
-    --color-text-dark-secondary: #9CA3AF;
+    --color-text-light-secondary: #5c6272;
+    --color-text-dark-primary: #e8eaed;
+    --color-text-dark-secondary: #a1a8b0;
   }
 
   html.dark {
-    --color-background-light: #111827;
+    --color-primary: #a9b4f7;
+    --color-background-light: #07080b;
     /* Dark background instead of light */
-    --color-text-light-primary: #E5E7EB;
+    --color-text-light-primary: #e8eaed;
     /* Light text instead of dark */
-    --color-text-light-secondary: #9CA3AF;
+    --color-text-light-secondary: #a1a8b0;
   }
 
   html,
@@ -247,15 +292,13 @@ html:has(.intro-loader) {
 
   body {
     background-image:
-      radial-gradient(ellipse 80% 50% at 12% 8%, rgba(20, 184, 166, 0.08), transparent 60%),
-      radial-gradient(ellipse 70% 55% at 88% 30%, rgba(13, 148, 136, 0.06), transparent 65%),
-      radial-gradient(ellipse 80% 50% at 50% 92%, rgba(94, 234, 212, 0.08), transparent 60%);
+      radial-gradient(ellipse 80% 50% at 12% 8%, rgba(125, 137, 220, 0.08), transparent 60%),
+      radial-gradient(ellipse 70% 55% at 88% 30%, rgba(82, 93, 196, 0.06), transparent 65%),
+      radial-gradient(ellipse 80% 50% at 50% 92%, rgba(205, 212, 253, 0.08), transparent 60%);
   }
 
   html.dark body {
-    background-image:
-      radial-gradient(ellipse 80% 50% at 15% 10%, rgba(20, 184, 166, 0.09), transparent 60%),
-      radial-gradient(ellipse 70% 55% at 85% 35%, rgba(13, 148, 136, 0.07), transparent 65%);
+    background-image: none;
   }
 }
 
@@ -269,15 +312,15 @@ html:has(.intro-loader) {
   }
 
   .dark .glass {
-    @apply bg-slate-900/70 border-slate-800/50;
+    @apply bg-[#07080b]/70 border-[#2d303a]/50;
   }
 
   .glass-card {
-    @apply bg-white border border-slate-100 shadow-xl shadow-slate-200/50;
+    @apply border border-[#525dc4]/15 bg-white/25;
   }
 
   .dark .glass-card {
-    @apply bg-slate-800/50 border-slate-800 shadow-none;
+    @apply border-white/10 bg-white/[0.02];
   }
 
   .theme-grid {
@@ -293,11 +336,11 @@ html:has(.intro-loader) {
 
   /* Subtle warm background wash for the whole site */
   .subtle-bg {
-    background: linear-gradient(135deg, #f8fafb 0%, #f0f7f6 50%, #f5f7fa 100%);
+    background: linear-gradient(135deg, #f8fafb 0%, #f3f4fa 50%, #f5f7fa 100%);
   }
 
   .dark .subtle-bg {
-    background: linear-gradient(135deg, #0f1724 0%, #111b27 50%, #111827 100%);
+    background: linear-gradient(135deg, #07080b 0%, #07080b 50%, #07080b 100%);
   }
 
 }
