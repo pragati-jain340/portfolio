@@ -27,8 +27,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    // Dark is the default so the page matches the intro video. The class can differ from
+    // the server's once a visitor has chosen light, hence suppressHydrationWarning.
+    <html lang="en" className="scroll-smooth dark" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: 'try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}',
+          }}
+        />
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap"
           rel="stylesheet"

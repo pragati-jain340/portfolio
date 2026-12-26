@@ -1,19 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { INTRO_SENTENCE, introCharacterCount } from "@/lib/intro-playback";
 import styles from "./IntroLoader.module.css";
 
 type PlaybackMode = "loading" | "playing" | "paused" | "ended" | "blocked" | "error";
-const VIDEO = "/robot-intro.mp4";
-const POSTER = "/robot-intro-poster.jpg";
+// Portrait screens get the 9:16 cut, everything else the 16:9 one.
+const PORTRAIT = "(orientation: portrait)";
+// Matches the caption that is part of both videos.
+const CAPTION = "Beyond the code. Discover the mind behind it.";
 
 export default function IntroLoader() {
   const [phase, setPhase] = useState<"active" | "exiting" | "done">("active");
   const [mode, setMode] = useState<PlaybackMode>("loading");
-  const [characters, setCharacters] = useState(0);
-  const [hasPlayed, setHasPlayed] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const modeRef = useRef<PlaybackMode>("loading");
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -31,7 +29,6 @@ export default function IntroLoader() {
   const showFallback = useCallback((next: "blocked" | "error") => {
     updateMode(next);
     video.current?.pause();
-    setCharacters(INTRO_SENTENCE.length);
   }, [updateMode]);
 
   useEffect(() => {
@@ -44,9 +41,7 @@ export default function IntroLoader() {
       if (disposed || attempted || document.visibilityState !== "visible") return;
       attempted = true;
       if (media.ended) {
-        setHasPlayed(true);
         updateMode("ended");
-        setCharacters(INTRO_SENTENCE.length);
         setPhase("exiting");
         return;
       }
@@ -58,9 +53,7 @@ export default function IntroLoader() {
       }, 6000);
       // Native autoplay can begin before hydration; don't reload or restart it.
       void media.play().then(() => {
-        if (disposed) return;
-        setHasPlayed(true);
-        updateMode("playing");
+        if (!disposed) updateMode("playing");
       }).catch(() => {
         if (!disposed) showFallback("blocked");
       });
@@ -76,17 +69,6 @@ export default function IntroLoader() {
       media.pause();
     };
   }, [finished, showFallback, updateMode]);
-
-  useEffect(() => {
-    if (mode !== "playing" || phase !== "active") return;
-    let frame = 0;
-    const synchronize = () => {
-      if (video.current) setCharacters(introCharacterCount(video.current.currentTime));
-      frame = requestAnimationFrame(synchronize);
-    };
-    frame = requestAnimationFrame(synchronize);
-    return () => cancelAnimationFrame(frame);
-  }, [mode, phase]);
 
   useEffect(() => {
     if (finished) return;
@@ -112,9 +94,7 @@ export default function IntroLoader() {
   }, [phase]);
 
   if (finished) return null;
-  const showPoster = mode === "error" || mode === "blocked" || (mode === "loading" && !hasPlayed);
-  const complete = characters === INTRO_SENTENCE.length;
-  const emphasisStart = INTRO_SENTENCE.indexOf("look around");
+  const showStill = mode === "error" || mode === "blocked";
 
   return (
     <>
@@ -125,66 +105,47 @@ export default function IntroLoader() {
         data-playing={mode === "playing"}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="robot-intro-sentence"
+        aria-labelledby="intro-caption"
         onAnimationEnd={(event) => {
           if (phase === "exiting" && event.target === event.currentTarget) setPhase("done");
         }}
       >
         <div className={`intro-loader__sheet ${styles.sheet}`}>
           <p className={styles.brand}>PRAGATI JAIN</p>
-          <div className={styles.content}>
-            <div className={styles.stage}>
-              <div className={styles.videoFrame} data-poster={showPoster}>
-                <video
-                  ref={video}
-                  src={VIDEO}
-                  className={styles.video}
-                  poster={POSTER}
-                  width={3840}
-                  height={2160}
-                  muted
-                  autoPlay
-                  playsInline
-                  preload="auto"
-                  disablePictureInPicture
-                  aria-hidden="true"
-                  onPlaying={() => {
-                    setHasPlayed(true);
-                    updateMode("playing");
-                  }}
-                  onPause={() => {
-                    if (modeRef.current === "playing") updateMode("paused");
-                  }}
-                  onTimeUpdate={(event) => {
-                    if (modeRef.current === "playing" || modeRef.current === "paused") {
-                      setCharacters(introCharacterCount(event.currentTarget.currentTime));
-                    }
-                  }}
-                  onEnded={() => {
-                    updateMode("ended");
-                    setCharacters(INTRO_SENTENCE.length);
-                    setPhase("exiting");
-                  }}
-                  onError={() => {
-                    showFallback("error");
-                  }}
-                />
-                <Image src={POSTER} alt="" fill priority sizes="100vw" className={styles.poster} />
-              </div>
-              <h1 id="robot-intro-sentence" className={styles.phrase}>
-                <span className={styles.accessible}>{INTRO_SENTENCE}</span>
-                <span className={styles.ghost} aria-hidden="true">{INTRO_SENTENCE}</span>
-                <span className={styles.typed} aria-hidden="true">
-                  {INTRO_SENTENCE.slice(0, Math.min(characters, emphasisStart))}
-                  <span className={styles.emphasis}>{INTRO_SENTENCE.slice(emphasisStart, Math.max(emphasisStart, characters))}</span>
-                  {characters > 0 && !complete && <span className={styles.cursor} />}
-                </span>
-              </h1>
-            </div>
+          <h1 id="intro-caption" className={styles.accessible}>{CAPTION}</h1>
+          <div className={styles.videoFrame} data-still={showStill}>
+            <video
+              ref={video}
+              className={styles.video}
+              muted
+              autoPlay
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              aria-hidden="true"
+              onPlaying={() => updateMode("playing")}
+              onPause={() => {
+                if (modeRef.current === "playing") updateMode("paused");
+              }}
+              onEnded={() => {
+                updateMode("ended");
+                setPhase("exiting");
+              }}
+              onError={() => showFallback("error")}
+            >
+              <source src="/intro-mobile.mp4" type="video/mp4" media={PORTRAIT} />
+              <source src="/intro-desktop.mp4" type="video/mp4" />
+            </video>
+            {showStill && (
+              <picture>
+                <source srcSet="/intro-mobile-still.webp" media={PORTRAIT} />
+                <img src="/intro-desktop-still.webp" alt="" className={styles.still} />
+              </picture>
+            )}
           </div>
           <div className={styles.footer}>
             <button type="button" className={`intro-loader__skip ${styles.enter}`} onClick={() => setPhase("exiting")}>
-              {complete ? "Explore portfolio" : "Skip intro"}
+              {showStill || mode === "ended" ? "Explore portfolio" : "Skip intro"}
             </button>
           </div>
         </div>
