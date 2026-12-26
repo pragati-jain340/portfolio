@@ -3,25 +3,13 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import type { Education } from "@/data/education";
+import { followPointer, revealOnScroll } from "@/lib/card-motion";
 import styles from "./EducationCards.module.css";
 
 export default function EducationCards({ education }: { education: Education[] }) {
   const grid = useRef<HTMLOListElement>(null);
 
-  useEffect(() => {
-    const element = grid.current;
-    if (!element || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        (entry.target as HTMLElement).dataset.revealed = "true";
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.15 });
-    element.dataset.enhanced = "true";
-    Array.from(element.children).forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, []);
+  useEffect(() => revealOnScroll(grid.current, 0.3), []);
 
   return (
     <ol ref={grid} className={styles.grid}>
@@ -29,27 +17,28 @@ export default function EducationCards({ education }: { education: Education[] }
         <li
           key={entry.id}
           className={styles.item}
-          style={{ "--reveal-delay": `${index * 120}ms` } as CSSProperties}
+          style={{ "--reveal-delay": `${index * 120}ms`, "--accent": entry.accent } as CSSProperties}
         >
-          <article className={styles.card} data-current={entry.id === "btech-amu"}>
+          <article className={styles.card} onPointerMove={followPointer} data-single={entry.qualifications.length === 1}>
+            <Image className={styles.watermark} src={entry.logo} alt="" width={320} height={320} />
             <div className={styles.header}>
               <span className={styles.logo}>
-                <Image src={entry.logo} alt={`${entry.institution} logo`} width={56} height={56} />
+                <Image src={entry.logo} alt="" width={56} height={56} />
               </span>
-              {entry.id === "btech-amu" && <span className={styles.current}>Currently studying</span>}
+              <p className={styles.institution}>{entry.institution}</p>
+              {entry.current && <span className={styles.current}>Currently studying</span>}
             </div>
-            <h4 className={styles.degree}>{entry.degree}</h4>
-            <p className={styles.institution}>{entry.institution}</p>
-            <div className={styles.details}>
-              <span className={styles.period}>
-                <span className="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-                {entry.period}
-              </span>
-              <span className={styles.score}>
-                <span className="material-symbols-outlined" aria-hidden="true">grade</span>
-                {entry.score}
-              </span>
-            </div>
+            <ul className={styles.qualifications}>
+              {entry.qualifications.map((qualification) => (
+                <li key={qualification.title}>
+                  <h4 className={styles.title}>{qualification.title}</h4>
+                  <p className={styles.meta}>
+                    <span>{qualification.period}</span>
+                    <strong>{qualification.score}</strong>
+                  </p>
+                </li>
+              ))}
+            </ul>
           </article>
         </li>
       ))}

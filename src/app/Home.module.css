@@ -142,12 +142,31 @@
   z-index: 3;
   user-select: none;
   box-shadow: 0 14px 34px rgba(15, 118, 110, 0.22);
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 360ms ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 450ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 360ms ease;
 }
 
-.badge:hover {
-  box-shadow: 0 18px 42px rgba(15, 118, 110, 0.3);
+/* Ripple sent out on click, see popBubble in HeroSection. */
+.badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--badge-two-bg);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The entrance animation owns `transform`, so hover uses `scale` and `rotate` instead. */
+@media (hover: hover) {
+  .badge:hover {
+    --float-state: paused;
+    scale: 1.12;
+    rotate: calc(var(--badge-rot) * -1);
+    box-shadow: 0 22px 48px rgba(15, 118, 110, 0.38);
+  }
 }
 
 .badgePrimary {
@@ -163,10 +182,6 @@
   transform: rotate(var(--badge-rot));
 }
 
-.badgePrimary:hover {
-  transform: rotate(-3deg) scale(1.06);
-}
-
 .badgeSecondary {
   width: clamp(138px, 12vw, 170px);
   height: clamp(138px, 12vw, 170px);
@@ -178,10 +193,6 @@
   right: -2%;
   --badge-rot: -4deg;
   transform: rotate(var(--badge-rot));
-}
-
-.badgeSecondary:hover {
-  transform: rotate(0deg) scale(1.06);
 }
 
 .badgeAmp {
@@ -446,19 +457,23 @@
 .bigNameRow    { --hero-delay: 540ms; }
 
 .badgePrimary {
-  animation: badge-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+  animation: badge-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both,
+    badge-float 3.2s ease-in-out 1100ms infinite alternate var(--float-state, running);
 }
 
 .badgeSecondary {
-  animation: badge-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) 660ms both;
+  animation: badge-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) 660ms both,
+    badge-float 4s ease-in-out 1300ms infinite alternate var(--float-state, running);
 }
 
 .hero[data-replayed="true"][data-in-view="true"] .badgePrimary {
-  animation: badge-pop 540ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: badge-pop 540ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both,
+    badge-float 3.2s ease-in-out 700ms infinite alternate var(--float-state, running);
 }
 
 .hero[data-replayed="true"][data-in-view="true"] .badgeSecondary {
-  animation: badge-pop 540ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+  animation: badge-pop 540ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both,
+    badge-float 4s ease-in-out 900ms infinite alternate var(--float-state, running);
 }
 
 .hero[data-in-view="false"] .badgePrimary,
@@ -478,30 +493,18 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes badge-float {
+  to { translate: 0 -12px; }
+}
+
 @keyframes badge-pop {
   from { opacity: 0; transform: scale(0.55) rotate(var(--badge-rot, 0deg)); }
   to   { opacity: 1; transform: scale(1) rotate(var(--badge-rot, 0deg)); }
 }
 
-@keyframes hero-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
 @media (scripting: enabled) {
   body:has(> :global(.intro-loader)[data-phase="active"]) .hero :is(.photoColumn, .contentColumn, .bigNameRow, .badgePrimary, .badgeSecondary) {
     animation-play-state: paused;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .photoColumn, .contentColumn, .bigNameRow,
-  .badgePrimary, .badgeSecondary {
-    animation-name: hero-fade;
-    animation-duration: 280ms;
-  }
-  .stage {
-    transition: none;
   }
 }
 

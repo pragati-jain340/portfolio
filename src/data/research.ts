@@ -1,6 +1,8 @@
 export interface ResearchItem {
   id: string;
   title: string;
+  /** Tint of the card. */
+  accent: string;
   institution?: string;
   period?: string;
   tags?: string[];
@@ -18,6 +20,7 @@ export const researchData: ResearchItem[] = [
   {
     id: "neurips-lagps",
     title: "From Rules to Pixels (LaGPS)",
+    accent: "#0f766e",
     institution: "NeurIPS MusIML Workshop",
     period: "Sept 2025",
     description: [
@@ -38,14 +41,15 @@ export const researchData: ResearchItem[] = [
   {
     id: "iit-bhu-intern",
     title: "Research Intern",
+    accent: "#8f2744",
     institution: "IIT BHU",
-    period: "Dec 2024 – Apr 2026",
+    period: "Dec 2025 – Apr 2026",
     illustration: {
       src: "/research-iit-bhu.webp",
       alt: "A fox transitions from a photograph to a 3D mesh beside stacked satellite imagery with a highlighted landslide area.",
     },
     description: [
-      "Researching animal 3D reconstruction using SMAL + SDFit, diffusion models and ControlNet conditioning. Working on pose alignment, mesh fitting stability and reconstruction quality.",
+      "Researched animal 3D reconstruction using SMAL + SDFit, diffusion models and ControlNet conditioning. Worked on pose alignment, mesh fitting stability and reconstruction quality.",
       "Worked on satellite-based landslide detection using multi-spectral imagery with YOLO, UNet and Transformer segmentation models."
     ]
   }

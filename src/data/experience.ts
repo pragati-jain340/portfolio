@@ -5,8 +5,12 @@ export interface Experience {
   logo?: string;
   logoStyle?: "roundel" | "wordmark";
   period: string;
+  /** Colour of the card's top edge and date badge. */
+  accent: string;
   description: string[];
   certificateUrl?: string;
+  /** What the timeline robot says here: a new line on each hover, click or tap. */
+  robotLines: string[];
 }
 
 export const experiences: Experience[] = [
@@ -17,6 +21,12 @@ export const experiences: Experience[] = [
     logo: "/logos/bmw.webp",
     logoStyle: "roundel",
     period: "Jun 2026 – Sept 2026",
+    accent: "#1c69d4",
+    robotLines: [
+      "3 AI agent frameworks, 1 fair test. Guess who built the referee? 🏁",
+      "The agents here had a flight recorder: every step, delay and failure got traced. ✈️",
+      "Plot twist: Pragati won a BMW Group hackathon six months before this internship. 🏆"
+    ],
     description: [
       "Built an evaluation pipeline comparing AWS-managed agent harness, OpenAI Agents SDK and LangChain Deep Agents.",
       "Integrated Agent Skills and used OpenTelemetry to analyze agent execution, tool interactions, latency and failures.",
@@ -30,8 +40,14 @@ export const experiences: Experience[] = [
     company: "IIT BHU",
     logo: "/logos/iit-bhu.png",
     period: "Dec 2025 – Apr 2026",
+    accent: "#8f2744",
+    robotLines: [
+      "How do you turn a flat animal photo into a 3D body? That was the puzzle here. 🦊",
+      "Also on the desk: teaching AI to spot landslides from space. 🛰️",
+      "Satellites see light that our eyes can't. The landslide models learned from it. 🌈"
+    ],
     description: [
-      "Researching animal 3D reconstruction using SMAL + SDFit, diffusion models and ControlNet conditioning. Working on pose alignment, mesh fitting stability and reconstruction quality.",
+      "Researched animal 3D reconstruction using SMAL + SDFit, diffusion models and ControlNet conditioning. Worked on pose alignment, mesh fitting stability and reconstruction quality.",
       "Worked on satellite-based landslide detection using multi-spectral imagery with YOLO, UNet and Transformer segmentation models."
     ]
   },
@@ -42,6 +58,12 @@ export const experiences: Experience[] = [
     logo: "/logos/sourceworx-ai.png",
     logoStyle: "wordmark",
     period: "Nov 2025 – Apr 2026",
+    accent: "#0d9488",
+    robotLines: [
+      "Meet a bot that joins your meeting, then turns the talk into user stories and code. 🤯",
+      "Trending news goes in, a ready-made infographic comes out. 📰",
+      "Meeting over? The pipeline keeps working quietly in the background. 🌙"
+    ],
     description: [
       "Developed a RAG-based pipeline where an AI meeting bot joins meetings, generates transcripts, and converts transcripts and BRDs into structured user stories, implementation code, and system design artifacts.",
       "Implemented asynchronous background processing using Redis queues and APScheduler with observability for monitoring pipeline execution.",
@@ -55,7 +77,12 @@ export const experiences: Experience[] = [
     role: "Computer Team Member",
     company: "MTS AUV",
     logo: "/logos/mts-auv.png",
-    period: "Aug 2024 – Present",
+    period: "Aug 2024 – Dec 2026",
+    accent: "#0e87b5",
+    robotLines: [
+      "GPS doesn't work underwater. So how does a robot know where it is? It looks! 🌊",
+      "My cousin is a submarine. Pragati worked on its eyesight. 🤿"
+    ],
     description: [
       "Worked on computer vision modules for underwater autonomous vehicles including PnP localization and feature tracking."
     ]

@@ -625,16 +625,3 @@
     display: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .issuerPulse,
-  .holoGlare,
-  .openBtn,
-  .openArrow,
-  .selectorItem,
-  .selectorIcon,
-  .selectorChevron {
-    animation: none;
-    transition: none;
-  }
-}

@@ -7,6 +7,26 @@ import Link from "next/link";
 import { profile } from "@/data/profile";
 import styles from "@/app/Home.module.css";
 
+/** Squashes the clicked bubble like jelly and sends a ripple out from its edge. */
+function popBubble({ currentTarget: bubble }: React.MouseEvent<HTMLElement>) {
+  // Start and end are left out, so it begins and settles at the current (hovered or resting) size.
+  bubble.animate(
+    [
+      { offset: 0.18, scale: "0.84" },
+      { offset: 0.45, scale: "1.2 1.12" },
+      { offset: 0.68, scale: "1 1.07" },
+    ],
+    { duration: 620, easing: "ease-out" }
+  );
+  bubble.animate(
+    [
+      { opacity: 0.7, transform: "scale(1)" },
+      { opacity: 0, transform: "scale(1.5)" },
+    ],
+    { duration: 700, easing: "ease-out", pseudoElement: "::after" }
+  );
+}
+
 export default function HeroSection() {
   const [transitionState, setTransitionState] = useState<"idle" | "leaving">("idle");
   const [curtainTop, setCurtainTop] = useState(0);
@@ -215,7 +235,7 @@ export default function HeroSection() {
           <div className={styles.photoColumn}>
             <div className={styles.photoWrapper}>
               <Image
-                src="/intro-hero.png"
+                src="/intro-hero.webp"
                 alt="Portrait of Pragati Jain"
                 width={1122}
                 height={1402}
@@ -224,10 +244,10 @@ export default function HeroSection() {
                 className={`${styles.portraitImg} select-none`}
               />
 
-              <span className={`${styles.badge} ${styles.badgePrimary}`}>
+              <span className={`${styles.badge} ${styles.badgePrimary}`} onClick={popBubble}>
                 AI Engineer
               </span>
-              <span className={`${styles.badge} ${styles.badgeSecondary}`}>
+              <span className={`${styles.badge} ${styles.badgeSecondary}`} onClick={popBubble}>
                 <span>Computer Vision</span>
                 <span className={styles.badgeAmp}>&amp;</span>
                 <span>Agentic Systems</span>

@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="bg-white dark:bg-slate-900 border-t border-slate-200/70 dark:border-slate-800 py-7 px-6 sm:py-8 lg:py-10 relative z-10 block">
       <div className="max-w-[90rem] mx-auto flex flex-col sm:flex-row justify-between items-center gap-3.5 sm:gap-6">
         <Link href="/#home" className="footer-brand flex items-center gap-2.5">
-          <Image src="/logo.png" alt="PJ Logo" width={36} height={36} className="rounded-full" />
+          <Image src="/logo.webp" alt="PJ Logo" width={36} height={36} className="rounded-full" />
           <span className="text-xl font-bold tracking-tight">Pragati Jain</span>
         </Link>
         <a

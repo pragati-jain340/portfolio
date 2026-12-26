@@ -58,7 +58,7 @@ export const featuredProjects: FeaturedProject[] = [
     description: "Agent-based AI assistant that autonomously manages meeting scheduling, calendar coordination, email communication, and GitHub tasks. Built using LangGraph to enable tool-using workflows with observability for monitoring and debugging agent execution.",
     tags: ["Python", "LangGraph", "LangChain", "Agentic AI", "OAuth", "GitHub API"],
     icon: "smart_toy",
-    image: "/agenda-ai.png",
+    image: "/agenda-ai.webp",
     ppt: "https://www.canva.com/design/DAHD5-8puqw/pS3S6YjDUWyWXqS05edvDg/view?utm_content=DAHD5-8puqw&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=hbd4f173b38",   // TODO: replace with actual PPT link
     code: "https://github.com/pragati-jain340/agenda.git",  // TODO: replace with actual code link
     demo: "https://agenda-ai.streamlit.app/",   // TODO: replace with actual demo link
@@ -72,7 +72,7 @@ export const featuredProjects: FeaturedProject[] = [
     description: "AI system for estimating ground-level PM2.5 concentrations using satellite data. Built an ensemble ML pipeline combining Random Forest, XGBoost, and LightGBM with feature engineering and hyperparameter tuning to predict air quality across India. Project ranked Top 2 for the given problem statement (Top 28 out of 8,400+ teams) in the ISRO Bharatiya Antariksh Hackathon.",
     tags: ["Python", "Machine Learning", "Random Forest", "XGBoost", "LightGBM", "Satellite Data"],
     icon: "satellite_alt",
-    image: "/bah.png",
+    image: "/bah.webp",
     ppt: "https://www.canva.com/design/DAGu8hzLS7M/oL72B1kiJ8VX4_jioPG8-A/view?utlId=h5264dfd6f7#1",   // TODO: replace with actual PPT link
     code: "#",  // TODO: replace with actual code link
   },
@@ -109,7 +109,7 @@ export const featuredProjects: FeaturedProject[] = [
     description: "Real-time computer vision system for hand tracking, gesture recognition, and camera orientation estimation. Uses MediaPipe Hands for keypoint detection combined with optical flow, epipolar geometry, and PnP-based pose estimation to track hand motion and compute orientation in real time.",
     tags: ["Python", "OpenCV", "MediaPipe", "Optical Flow", "PnP", "Epipolar Geometry"],
     icon: "pan_tool",
-    image: "/hand-tracking.png",
+    image: "/hand-tracking.webp",
     code1: "https://github.com/pragati-jain340/Hand_Tracking-and-Finger_Counting.git",
     code2: "https://github.com/pragati-jain340/gate-pose-estimation-with-gesture.git",
   }

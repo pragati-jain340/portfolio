@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   title: "Pragati Jain | AI Engineer | ML & Deep Learning",
   description: "AI Engineer, Computer Vision Researcher, and Multimodal Systems builder.",
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: "/logo-icon.png",
+    apple: "/logo-icon.png",
   },
 };
 

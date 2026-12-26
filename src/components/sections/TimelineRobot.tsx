@@ -1,35 +1,111 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import styles from "./ExperienceTimeline.module.css";
 
-export default function TimelineRobot() {
-  const id = useId().replace(/:/g, "");
-  const [greeting, setGreeting] = useState(false);
-  const greetingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+const TYPE_INTERVAL_MS = 24;
+/** Reading time after a line is fully typed, before the bubble closes itself. */
+const CLOSE_DELAY_MS = 5000;
 
-  useEffect(() => () => {
-    if (greetingTimer.current) clearTimeout(greetingTimer.current);
-  }, []);
+type SpeechProps = { text: string; hint: boolean; onDone: () => void };
 
-  const sayHello = () => {
-    if (greetingTimer.current) clearTimeout(greetingTimer.current);
-    setGreeting(true);
-    greetingTimer.current = setTimeout(() => {
-      setGreeting(false);
-      greetingTimer.current = null;
-    }, 2000);
-  };
+function Speech({ text, hint, onDone }: SpeechProps) {
+  // Split by code point so an emoji is never cut in half.
+  const characters = Array.from(text);
+  const total = characters.length;
+  const [typed, setTyped] = useState(0);
+
+  useEffect(() => {
+    let count = 0;
+    const timer = setInterval(() => {
+      count += 1;
+      setTyped(count);
+      if (count >= total) {
+        clearInterval(timer);
+        onDone();
+      }
+    }, TYPE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [total, onDone]);
 
   return (
-    <div className={styles.robotInteraction} data-greeting={greeting}>
+    <>
+      {/* The untyped part keeps its space, so the bubble never changes size. */}
+      <span>
+        {characters.slice(0, typed).join("")}
+        <span className={styles.robotUntyped}>{characters.slice(typed).join("")}</span>
+      </span>
+      {hint && <small>Click me for more</small>}
+    </>
+  );
+}
+
+type TimelineRobotProps = { lines: string[]; company: string; active: boolean };
+
+export default function TimelineRobot({ lines, company, active }: TimelineRobotProps) {
+  const id = useId().replace(/:/g, "");
+  // Counts the lines spoken so far; 0 means the robot has not been hovered or tapped yet.
+  const [turn, setTurn] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [typed, setTyped] = useState(false);
+  const [clicked, setClicked] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const finishTyping = useCallback(() => setTyped(true), []);
+
+  const line = lines[(Math.max(turn, 1) - 1) % lines.length];
+  const speaking = active && open;
+  const talking = speaking && !typed;
+
+  const speak = () => {
+    setTurn((current) => current + 1);
+    setTyped(false);
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    if (!speaking || talking || hovered) return;
+    const timer = setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [speaking, talking, hovered]);
+
+  useEffect(() => {
+    if (!speaking) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [speaking]);
+
+  return (
+    <div ref={container} className={styles.robotInteraction} data-speaking={speaking} data-talking={talking}>
       <button
         type="button"
         className={styles.robotButton}
-        onClick={sayHello}
-        aria-label="Say hello to the experience guide"
-        aria-expanded={greeting}
-        aria-controls={`${id}-greeting`}
+        onPointerEnter={(event) => {
+          // Touch also fires this event, but a tap is already handled by onClick.
+          if (event.pointerType !== "mouse") return;
+          setHovered(true);
+          speak();
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== "mouse") return;
+          setHovered(false);
+          setOpen(false);
+        }}
+        onClick={() => {
+          setClicked(true);
+          speak();
+        }}
+        aria-label={`Hear another fact about ${company}`}
       >
     <svg className={styles.robot} viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <defs>
@@ -63,16 +139,18 @@ export default function TimelineRobot() {
           <ellipse cx="49" cy="53" rx="5" ry="5" fill={`url(#${id}-eye)`} />
           <ellipse cx="73" cy="53" rx="5" ry="5" fill={`url(#${id}-eye)`} />
         </g>
-        <path d="M58 64q3 2 6 0" stroke="#2dd4bf" strokeWidth="2" strokeLinecap="round" />
+        <path className={styles.robotMouth} d="M58 64q3 2 6 0" stroke="#2dd4bf" strokeWidth="2" strokeLinecap="round" />
         </g>
         <path d="M61 18v-7" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" />
         <circle cx="61" cy="9" r="3" fill="#2dd4bf" />
       </g>
     </svg>
       </button>
-      <span id={`${id}-greeting`} className={styles.robotSpeech} role="status" aria-live="polite">
-        {greeting && <><strong>Hii! 👋</strong><span>Take a look at these work experiences!</span></>}
+      <span className={styles.robotSpeech} aria-hidden="true">
+        {active && turn > 0 && <Speech key={turn} text={line} hint={!clicked && lines.length > 1} onDone={finishTyping} />}
       </span>
+      {/* Announced only when asked for, so scrolling stays quiet for screen readers. */}
+      <span className="sr-only" role="status">{speaking && clicked ? line : ""}</span>
     </div>
   );
 }

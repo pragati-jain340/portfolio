@@ -626,13 +626,3 @@
     display: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .spotlightInner,
-  .ctaArrow,
-  .tabArrow,
-  .tabLine {
-    animation: none;
-    transition: none;
-  }
-}

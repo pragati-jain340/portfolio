@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import type { Experience } from "@/data/experience";
 import styles from "./ExperienceTimeline.module.css";
 import TimelineRobot from "./TimelineRobot";
+
+/** Share of the gap between two cards where the line keeps the first card's colour before blending. */
+const COLOR_HOLD = 0.4;
+
+const accentStyle = (accent: string) => ({ "--card-accent": accent }) as CSSProperties;
 
 function renderDescription(text: string) {
   return text.split(/(\*\*.*?\*\*)/g).map((part, index) =>
@@ -18,7 +23,10 @@ export default function ExperienceTimeline({ experiences }: { experiences: Exper
   const timeline = useRef<HTMLDivElement>(null);
   const route = useRef<SVGPathElement>(null);
   const head = useRef<SVGCircleElement>(null);
+  const gradient = useRef<SVGLinearGradientElement>(null);
+  const gradientId = `timeline-${useId().replace(/:/g, "")}`;
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [currentIndex, setCurrentIndex] = useState(-1);
 
   const toggleExpanded = (id: string) => {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -62,6 +70,7 @@ export default function ExperienceTimeline({ experiences }: { experiences: Exper
           else row.removeAttribute("aria-current");
         });
         displayedCurrent = current;
+        setCurrentIndex(current);
       }
       element.dataset.enhanced = "true";
       frame = settled ? 0 : requestAnimationFrame(animate);
@@ -96,6 +105,15 @@ export default function ExperienceTimeline({ experiences }: { experiences: Exper
       stops = measuredStops;
       path.setAttribute("d", `M ${center} ${firstY} V ${lastY}`);
       totalLength = Math.max(0, lastY - firstY);
+      // Each card has two colour stops: one at its point, one where the blend to the next card begins.
+      gradient.current?.setAttribute("y1", String(firstY));
+      gradient.current?.setAttribute("y2", String(lastY));
+      gradient.current?.querySelectorAll("stop").forEach((stop, index) => {
+        const start = measuredStops[Math.floor(index / 2)]?.start ?? totalLength;
+        const next = measuredStops[Math.floor(index / 2) + 1]?.start ?? totalLength;
+        const position = index % 2 ? start + (next - start) * COLOR_HOLD : start;
+        stop.setAttribute("offset", String(totalLength ? position / totalLength : 0));
+      });
       displayedDistance = Math.min(displayedDistance, totalLength);
       path.style.strokeDasharray = String(totalLength);
       element.style.setProperty("--timeline-length", `${totalLength}px`);
@@ -121,19 +139,27 @@ export default function ExperienceTimeline({ experiences }: { experiences: Exper
     <div ref={timeline} className={styles.timeline}>
       <div className={styles.track} aria-hidden="true" />
       <svg className={styles.snake} width="100%" height="100%" aria-hidden="true">
-        <path ref={route} className={styles.route} />
-        <circle ref={head} className={styles.head} r="4" />
+        <defs>
+          <linearGradient ref={gradient} id={gradientId} gradientUnits="userSpaceOnUse" x1="0" x2="0">
+            {experiences.flatMap(({ id, accent }) => [
+              <stop key={`${id}-point`} className={styles.lineColor} style={accentStyle(accent)} />,
+              <stop key={`${id}-blend`} className={styles.lineColor} style={accentStyle(accent)} />,
+            ])}
+          </linearGradient>
+        </defs>
+        <path ref={route} className={styles.route} stroke={`url(#${gradientId})`} />
+        <circle ref={head} className={styles.head} r="4" fill={`url(#${gradientId})`} />
       </svg>
       <ol className={styles.entries}>
-        {experiences.map((experience) => {
+        {experiences.map((experience, index) => {
           const isExpanded = Boolean(expandedIds[experience.id]);
           const extraCount = Math.max(0, experience.description.length - 1);
           return (
-            <li key={experience.id} className={styles.entry} data-timeline-entry>
+            <li key={experience.id} className={styles.entry} style={accentStyle(experience.accent)} data-timeline-entry>
               <span className={styles.point} data-timeline-point aria-hidden="true" />
               <article className={styles.card} data-expanded={isExpanded}>
                 <div className={styles.robotPosition}>
-                  <TimelineRobot />
+                  <TimelineRobot lines={experience.robotLines} company={experience.company} active={index === currentIndex} />
                 </div>
                 <div className={styles.cardTop}>
                   <span className={experience.logo ? styles.companyLogo : styles.icon} data-logo-style={experience.logoStyle}>
@@ -150,8 +176,8 @@ export default function ExperienceTimeline({ experiences }: { experiences: Exper
                 {experience.description.length > 0 && (
                   <>
                     <ul className={styles.description} id={`exp-desc-${experience.id}`}>
-                      {experience.description.map((description, index) => (
-                        <li key={index} data-extra={index > 0 ? "true" : undefined}>
+                      {experience.description.map((description, item) => (
+                        <li key={item} data-extra={item > 0 ? "true" : undefined}>
                           {renderDescription(description)}
                         </li>
                       ))}

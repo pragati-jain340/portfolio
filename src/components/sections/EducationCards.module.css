@@ -3,7 +3,6 @@
   --education-muted: #64748b;
   --education-surface: #f8fafc;
   --education-border: #e2e8f0;
-  --education-accent: #0f766e;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
@@ -17,104 +16,128 @@
   --education-muted: #cbd5e1;
   --education-surface: #172334;
   --education-border: #334155;
-  --education-accent: #5eead4;
 }
 
 .item {
+  --ink: var(--accent);
   min-width: 0;
   transition: opacity 650ms ease var(--reveal-delay),
     transform 750ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay);
 }
 
+:global(.dark) .item { --ink: color-mix(in srgb, var(--accent) 48%, #fff); }
+
 .grid[data-enhanced="true"] .item:not([data-revealed="true"]) {
   opacity: 0;
-  transform: translateY(28px);
+  transform: var(--enter-from, translateY(32px));
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 310px;
-  padding: clamp(20px, 2.5vw, 28px);
-  border: 1px solid var(--education-border);
+  overflow: hidden;
+  padding: 28px;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--education-border));
   border-radius: 22px;
-  background: var(--education-surface);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 11%, var(--education-surface)), var(--education-surface) 72%);
   color: var(--education-text);
-  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 250ms ease, box-shadow 350ms ease;
+  transition: border-color 250ms ease, box-shadow 350ms ease;
 }
-
-.card[data-current="true"] {
-  border-color: #0d94887a;
-  background-image: radial-gradient(ellipse at top right, #0d948810, transparent 70%);
-}
-
 .card:hover {
-  transform: translateY(-6px);
-  border-color: var(--education-accent);
-  box-shadow: 0 14px 32px #0d948812;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--education-border));
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 24px;
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(260px circle at var(--glow-x, 50%) var(--glow-y, 50%), color-mix(in srgb, var(--accent) 17%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 350ms ease;
+  pointer-events: none;
 }
 
-.logo {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
-  padding: 6px;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  background: #fff;
-  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+/* The institution's own emblem, large and faint, bleeding off the corner. */
+.watermark {
+  position: absolute;
+  right: -44px;
+  bottom: -56px;
+  width: 240px;
+  height: 240px;
+  object-fit: contain;
+  opacity: 0.09;
+  pointer-events: none;
+  transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease;
+}
+:global(.dark) .watermark { opacity: 0.07; }
+
+.header { position: relative; display: flex; align-items: center; gap: 14px; }
+.logo { flex-shrink: 0; width: 56px; height: 56px; padding: 5px; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px #0f172a14; }
+.logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.institution { min-width: 0; flex: 1; color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.4; text-wrap: balance; }
+.current { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; color: var(--education-muted); font-size: 12.5px; font-weight: 600; }
+.current::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+
+.qualifications { position: relative; display: grid; gap: 20px; margin: auto 0 0; padding: 32px 0 0; list-style: none; }
+.title { font-size: 18px; font-weight: 750; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; }
+.card[data-single="true"] .title { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 5px; color: var(--education-muted); font-size: 14px; line-height: 1.6; }
+.meta strong { color: var(--education-text); font-weight: 650; }
+.meta strong::before { content: "·"; margin-right: 10px; color: var(--education-muted); }
+.card[data-single="true"] .meta { margin-top: 10px; font-size: 16px; }
+
+@media (hover: hover) {
+  .card:hover::before { opacity: 1; }
+  .card:hover .watermark { opacity: 0.15; }
 }
 
-.logo img { width: 100%; height: 100%; object-fit: contain; }
-.card:hover .logo { transform: rotate(-4deg) scale(1.04); }
-.current { padding: 6px 9px; border-radius: 999px; color: var(--education-accent); background: #0d948812; font-size: 11px; font-weight: 650; }
-.degree { font-size: 20px; font-weight: 750; line-height: 1.4; letter-spacing: -0.025em; }
-.institution { margin: 10px 0 24px; color: var(--education-muted); font-size: 14px; line-height: 1.6; }
-.details { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--education-border); }
-.period, .score { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.5; font-weight: 600; }
-.period { color: var(--education-muted); background: #64748b0d; }
-.score { color: var(--education-accent); background: #0d948810; }
-.details :global(.material-symbols-outlined) { font-size: 17px; }
-
-@media (min-width: 640px) and (max-width: 1023px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .item:first-child { grid-column: 1 / -1; }
-  .card { min-height: auto; }
+@media (min-width: 900px) {
+  .item:first-child { --enter-from: translateX(-48px); }
+  .item:last-child { --enter-from: translateX(48px); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 639px) {
-  .grid { gap: 12px; }
-  .card {
-    min-height: auto;
-    padding: 14px;
-    border-radius: 16px;
-  }
-  .header { margin-bottom: 10px; gap: 8px; }
-  .logo { width: 44px; height: 44px; padding: 4px; border-radius: 12px; }
-  .current { padding: 4px 8px; font-size: 10.5px; }
-  .degree { font-size: 16.5px; line-height: 1.3; }
-  .institution { margin: 4px 0 12px; font-size: 13px; line-height: 1.45; }
-  .details { gap: 6px; padding-top: 10px; }
-  .period, .score { padding: 4px 8px; border-radius: 8px; font-size: 11px; gap: 4px; }
-  .details :global(.material-symbols-outlined) { font-size: 14px; }
+  .grid { gap: 14px; }
+  .card { padding: 18px; border-radius: 18px; }
+  .header { flex-wrap: wrap; gap: 12px; }
+  .logo { width: 48px; height: 48px; border-radius: 14px; }
+  .institution { font-size: 14px; }
+  .qualifications { gap: 16px; padding-top: 22px; }
+  .title { font-size: 16.5px; }
+  .card[data-single="true"] .title { font-size: 22px; }
+  .meta, .card[data-single="true"] .meta { font-size: 13.5px; }
+  .watermark { width: 180px; height: 180px; right: -36px; bottom: -40px; }
 }
 
-@media (min-width: 1024px) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 420px) {
+  .current { width: 100%; padding-left: 4px; }
 }
 
-@media (hover: none) {
-  .card:hover, .card:hover .logo { transform: none; }
+/* Small, short movements that play for every visitor, whatever their system motion setting. */
+/* After the card arrives: emblem turns into place, then the text rises line by line. */
+.item[data-revealed="true"] .watermark { animation: emblem-in 1500ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay) + 150ms) backwards; }
+.item[data-revealed="true"] .header { animation: line-in 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay) + 250ms) backwards; }
+.item[data-revealed="true"] .qualifications li { animation: line-in 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay) + 420ms) backwards; }
+.item[data-revealed="true"] .qualifications li + li { animation-delay: calc(var(--reveal-delay) + 560ms); }
+.current::before { animation: studying 2.4s ease-out infinite; }
+
+@media (hover: hover) {
+  .card:hover .watermark { transform: rotate(-10deg) scale(1.1); }
+  .logo { transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .card:hover .logo { transform: scale(1.08); }
+}
+
+@keyframes emblem-in {
+  from { opacity: 0; transform: rotate(50deg) scale(0.7); }
+}
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes studying {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 9px transparent; }
 }

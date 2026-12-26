@@ -15,18 +15,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .navbar,
-  .pill,
-  .pillLink,
-  .toggleShell,
-  .menuButton,
-  .mobileMenu {
-    transition: none;
-    animation: none;
-  }
-}
-
 .bar {
   padding-block: 4px;
   border-radius: 9999px;

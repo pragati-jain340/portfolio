@@ -34,7 +34,7 @@ export const achievementsData: Achievement[] = [
     tabMeta: "Winner · BMW",
     projectLabel: "Agenda AI",
     projectHref: "/projects/agenda-ai",
-    image: "/agenda-ai.png",
+    image: "/agenda-ai.webp",
     imageAlt: "Agenda AI agentic workflow assistant preview",
     description: "Built Agenda AI, a personalized agentic system for automating daily workflows across email, GitHub, and Google Workspace. Awarded an AI Engineer internship at BMW Group, Munich.",
     icon: "emoji_events"
@@ -72,7 +72,7 @@ export const achievementsData: Achievement[] = [
     projectHref: "/projects/bah-air-quality",
     certificateUrl: "https://drive.google.com/file/d/1X7dbCOUUFLZnQjWd94IjhvDB2812jgwU/view?usp=sharing",
     certificateLabel: "Grand Finale Certificate",
-    image: "/bah.png",
+    image: "/bah.webp",
     imageAlt: "Satellite-based PM2.5 air quality estimation project preview",
     description: "Ranked Top 2 for the given problem statement (Top 28 national finalists out of 8,400+ teams) for building an AI system estimating PM2.5 air quality across India from satellite data.",
     icon: "satellite_alt"

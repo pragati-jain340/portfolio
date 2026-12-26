@@ -1,7 +1,6 @@
 .explorer {
   --skills-text: #1f2937;
   --skills-muted: #526373;
-  --skills-accent: #0f766e;
   --skills-surface: #f4f9f8;
   --skills-tile: #f9fcfb;
   --skills-border: #dce6ea;
@@ -11,7 +10,6 @@
 :global(.dark) .explorer {
   --skills-text: #f1f5f9;
   --skills-muted: #cbd5e1;
-  --skills-accent: #5eead4;
   --skills-surface: #121d2d;
   --skills-tile: #162234;
   --skills-border: #2a394f;
@@ -48,15 +46,21 @@
   z-index: -1;
   border: 1px solid transparent;
   border-radius: 9999px;
-  background: #0f766e;
-  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.24);
+  background: var(--accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 26%, transparent);
   opacity: 0;
   pointer-events: none;
 }
 
 :global(.dark) .highlight {
-  background: #115e59;
-  border-color: rgba(45, 212, 191, 0.4);
+  background: color-mix(in srgb, var(--accent) 82%, #000);
+  border-color: color-mix(in srgb, var(--accent) 60%, #fff);
+}
+
+/* Slides behind the button text, so the text is never covered. */
+.tabs[data-highlight-ready="true"] .highlight {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 380ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
 }
 
 .tab {
@@ -84,8 +88,8 @@
 }
 
 .tab:hover {
-  color: var(--skills-accent);
-  background: rgba(13, 148, 136, 0.06);
+  color: var(--skills-text);
+  background: color-mix(in srgb, var(--skills-muted) 9%, transparent);
 }
 
 .tab:hover :global(.material-symbols-outlined) {
@@ -93,7 +97,7 @@
 }
 
 .tab[aria-selected="true"] {
-  background: #0f766e;
+  background: var(--accent);
   color: #ffffff;
   font-weight: 650;
 }
@@ -103,12 +107,12 @@
 }
 
 :global(.dark) .tab[aria-selected="true"] {
-  color: #ccfbf1;
+  color: #ffffff;
 }
 
 .tab:focus-visible,
 .panel:focus-visible {
-  outline: 2px solid var(--skills-accent);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -122,357 +126,148 @@
   display: none;
 }
 
-/* ── Grouped Bento Grid ("All skills") ── */
-.bento {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
+/* ── Categories: one tinted box each, with their skills as pills ── */
+.bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 
 .groupCard {
+  --ink: var(--accent);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--skills-border);
+  padding: 14px 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--skills-border));
   border-radius: 16px;
-  background: var(--skills-surface);
-  transition: border-color 220ms ease, box-shadow 260ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: color-mix(in srgb, var(--accent) 5%, var(--skills-tile));
+  transition: border-color 220ms ease;
 }
+:global(.dark) .groupCard { --ink: color-mix(in srgb, var(--accent) 45%, #fff); }
+.groupCard:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--skills-border)); }
 
-.groupCard:hover {
-  border-color: rgba(13, 148, 136, 0.35);
-  box-shadow: 0 8px 22px rgba(13, 148, 136, 0.07);
-}
-
-:global(.dark) .groupCard:hover {
-  border-color: rgba(45, 212, 191, 0.35);
-  box-shadow: none;
-}
-
-.groupHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.groupTitleWrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
+.groupHeader { display: flex; align-items: center; gap: 10px; }
+.groupText { flex: 1; min-width: 0; }
 .groupIcon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: 10px;
-  background: rgba(13, 148, 136, 0.12);
-  color: var(--skills-accent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--ink);
 }
+.groupIcon :global(.material-symbols-outlined) { font-size: 20px; }
+.groupTitle { font-size: 14.5px; font-weight: 750; line-height: 1.3; }
+.caption { color: var(--skills-muted); font-size: 12.5px; line-height: 1.5; }
+.caption strong { color: var(--ink); font-weight: 700; }
+.usage { display: block; animation: usage-in 260ms ease-out; }
+.tapHint { display: none; }
 
-:global(.dark) .groupIcon {
-  background: rgba(45, 212, 191, 0.14);
-}
-
-.groupIcon :global(.material-symbols-outlined) {
-  font-size: 18px;
-}
-
-.groupTitle {
-  font-size: 14.5px;
-  font-weight: 750;
-  line-height: 1.3;
-  color: var(--skills-text);
-}
-
-.groupCount {
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 22px;
-  padding-inline: 7px;
-  border-radius: 999px;
-  background: rgba(13, 148, 136, 0.1);
-  color: var(--skills-accent);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-:global(.dark) .groupCount {
-  background: rgba(45, 212, 191, 0.12);
-}
-
-.chipList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 13px 5px 6px;
   border: 1px solid var(--skills-border);
-  background: #ffffff;
+  border-radius: 999px;
+  background: #fff;
   color: var(--skills-text);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.35;
-  transition: border-color 180ms ease, color 180ms ease, transform 200ms ease;
-}
-
-:global(.dark) .chip {
-  background: #172436;
-}
-
-.chip:hover {
-  border-color: var(--skills-accent);
-  color: var(--skills-accent);
-  transform: translateY(-1px);
-}
-
-.chipIcon {
-  font-size: 15px;
-  color: var(--skills-accent);
-}
-
-/* ── Focused Category Spotlight Grid ── */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
-  min-width: 0;
-}
-
-.explorer[data-visible="true"]:not([data-view-enhanced="true"]) .item,
-.explorer[data-visible="true"]:not([data-view-enhanced="true"]) .groupCard {
-  animation: skill-reveal 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--skill-delay) both;
-}
-
-.tile {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  height: 100%;
-  min-height: 52px;
-  padding: 10px 14px;
-  border: 1px solid var(--skills-border);
-  border-radius: 14px;
-  background: var(--skills-tile);
-  box-shadow: 0 2px 6px rgba(16, 36, 49, 0.03);
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease, box-shadow 300ms ease, background-color 220ms ease;
-}
-
-.tile:hover {
-  transform: translateY(-2px);
-  border-color: rgba(13, 148, 136, 0.45);
-  background: #ffffff;
-  box-shadow: 0 8px 20px rgba(13, 148, 136, 0.1);
-}
-
-:global(.dark) .tile:hover {
-  background: #1c2b40;
-  border-color: rgba(45, 212, 191, 0.45);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-}
-
-.icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 9px;
-  background: rgba(13, 148, 136, 0.11);
-  color: var(--skills-accent);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
-}
-
-:global(.dark) .icon {
-  background: rgba(45, 212, 191, 0.14);
-}
-
-.icon :global(.material-symbols-outlined) {
-  font-size: 18px;
-}
-
-.tile:hover .icon {
-  transform: rotate(-6deg) scale(1.08);
-  background: rgba(13, 148, 136, 0.18);
-}
-
-.skill {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 650;
   line-height: 1.3;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 200ms ease, box-shadow 250ms ease;
 }
+button.pill { cursor: pointer; }
+:global(.dark) .pill { background: #1a283c; }
+.pill[data-active="true"] {
+  border-color: var(--ink);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Logos keep a white disc in dark mode, because several of them are dark themselves. */
+.logo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  transition: transform 450ms cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+.logo img { width: 18px; height: 18px; object-fit: contain; }
+.pill[data-active="true"] .logo { transform: scale(1.22) rotate(-8deg); }
+
+/* Small, short movements that play for every visitor, whatever their system motion setting. */
+.explorer[data-visible="true"] .bento > .groupCard { animation: skill-reveal 550ms cubic-bezier(0.22, 1, 0.36, 1) var(--group-delay) both; }
+.explorer[data-visible="true"] .pills > li { animation: skill-pop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--group-delay, -80ms) + var(--skill-delay) + 80ms) both; }
 
 @keyframes skill-reveal {
   from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes skill-pop {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@keyframes usage-in {
+  from { opacity: 0; transform: translateX(-6px); }
 }
 
-.stageHeader {
-  display: none;
+@media (hover: none) {
+  .hoverHint { display: none; }
+  .tapHint { display: inline; }
+}
+@media (hover: hover) {
+  span.pill:hover .logo { transform: scale(1.22) rotate(-8deg); }
 }
 
-/* ── Mobile & Tablet Redesign (< 1024px): Hide All-Skills, Wrap Category Pills & Frame Spotlight Stage ── */
+/* Phones and tablets: no "All skills" tab, and the category buttons wrap. */
 @media (max-width: 1023px) {
-  .allSkillsTab {
-    display: none;
-  }
+  .allSkillsTab { display: none; }
   .tabs {
     flex-wrap: wrap;
     gap: 7px;
     padding: 0;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     border: 0;
     border-radius: 0;
     background: transparent;
     overflow: visible;
-  }
-  .highlight {
-    border-radius: 9999px;
   }
   .tab {
     flex: 0 1 auto;
     min-height: 34px;
     padding: 6px 12px;
     border: 1px solid var(--skills-border);
-    border-radius: 9999px;
     background: var(--skills-tile);
     font-size: 12.5px;
   }
-  .tabs[data-highlight-ready="true"] .tab[aria-selected="true"] {
-    border-color: transparent;
-    background: transparent;
-  }
-  .categoryStage {
-    padding: 14px;
-    border: 1px solid var(--skills-border);
-    border-radius: 16px;
-    background: var(--skills-surface);
-  }
-  .stageHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--skills-border);
-  }
-}
-
-@media (min-width: 640px) {
-  .bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .groupCard[data-wide="true"]:first-child {
-    grid-column: 1 / -1;
-  }
-  .grid {
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  }
-}
-
-@media (min-width: 640px) and (max-width: 1023px) {
-  .categoryStage {
-    padding: 18px;
-    border-radius: 18px;
-  }
-  .tile {
-    background: #ffffff;
-  }
-  :global(.dark) .tile {
-    background: #172436;
-  }
+  .tabs[data-highlight-ready="true"] .tab[aria-selected="true"] { border-color: transparent; background: transparent; }
 }
 
 @media (min-width: 1024px) {
-  .bento {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .groupCard {
-    grid-column: span 2;
-  }
-  .groupCard[data-wide="true"] {
-    grid-column: span 3;
-  }
-  .grid {
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px;
-  }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento > .groupCard:nth-child(3) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 639px) {
-  .tab {
-    min-height: 32px;
-    padding: 5px 10px;
-    gap: 5px;
-    font-size: 11.5px;
-  }
-  .tab :global(.material-symbols-outlined) {
-    font-size: 15px;
-  }
-  .groupCard {
-    padding: 13px;
-    gap: 10px;
-    border-radius: 14px;
-  }
-  .chip {
-    padding: 4px 10px;
-    font-size: 12px;
-  }
-  .grid {
-    gap: 8px;
-  }
-  .tile {
-    min-height: 42px;
-    padding: 7px 9px;
-    gap: 8px;
-    border-radius: 11px;
-    background: #ffffff;
-  }
-  :global(.dark) .tile {
-    background: #172436;
-  }
-  .icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-  }
-  .icon :global(.material-symbols-outlined) {
-    font-size: 15px;
-  }
-  .skill {
-    font-size: 12px;
-  }
+  .tab { min-height: 32px; padding: 5px 10px; gap: 5px; font-size: 11.5px; }
+  .tab :global(.material-symbols-outlined) { font-size: 15px; }
+  .groupCard { gap: 10px; padding: 12px; border-radius: 14px; }
+  .caption { font-size: 12px; }
+  .pills { gap: 6px; }
+  .pill { min-height: 36px; padding: 4px 11px 4px 5px; gap: 6px; font-size: 12.5px; }
 }
 
-@media (hover: none) {
-  .tile:hover,
-  .tile:hover .icon,
-  .chip:hover {
-    transform: none;
-  }
+/* Small laptops: tighter buttons, so all six fit in one row. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .tab { gap: 5px; padding-inline: 7px; font-size: 12.5px; }
+}
+
+/* The longest "used in" lines need two rows here; the space is kept so the box never jumps. */
+@media (max-width: 389px) {
+  .caption { display: grid; align-items: center; min-height: 3em; }
 }

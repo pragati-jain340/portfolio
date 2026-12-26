@@ -120,7 +120,7 @@ export default function Navbar() {
           onClick={(event) => handleNavClick(event, "#home")}
           className={`${styles.brand} flex items-center gap-2.5 shrink-0`}
         >
-          <Image src="/logo.png" alt="PJ Logo" width={28} height={28} className="rounded-full" />
+          <Image src="/logo.webp" alt="PJ Logo" width={28} height={28} className="rounded-full" />
           <span className="text-[15px] font-bold tracking-tight">Pragati Jain</span>
         </Link>
 
