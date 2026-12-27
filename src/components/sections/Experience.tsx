@@ -9,7 +9,7 @@ import PragatiAvatar from "./PragatiAvatar";
 export default function Resume() {
   return (
     <>
-      <section className="portfolio-section mt-12 md:mt-[90px] space-y-10 md:space-y-16" id="experience">
+      <section className="portfolio-section mt-16 md:mt-[90px] space-y-10 md:space-y-16" id="experience">
         <div className="text-center space-y-2 md:space-y-4">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black">Professional Journey</h2>
           <p className="text-sm sm:text-base text-text-light-secondary dark:text-text-dark-secondary">
@@ -17,7 +17,7 @@ export default function Resume() {
           </p>
         </div>
 
-        <div className="space-y-24 md:space-y-[180px]">
+        <div className="space-y-32 md:space-y-[180px]">
           {/* Work Experience */}
           <div className="glass-card p-3.5 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl">
             <div className="flex items-center gap-3 sm:gap-4 mb-10 sm:mb-10">

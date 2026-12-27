@@ -38,7 +38,9 @@
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .social { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); transition: transform 200ms ease, border-color 200ms ease, color 200ms ease; }
 .social svg { width: 18px; height: 18px; fill: currentColor; }
+.social :global(.material-symbols-outlined) { font-size: 20px; }
 .social:hover { transform: translateY(-2px); border-color: var(--ink); color: var(--ink); }
+.mailMobile { display: none; }
 
 .email { display: flex; align-items: center; gap: 6px; height: 44px; margin: 0; padding: 0 5px 0 17px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 650; }
 .email a { transition: color 180ms ease; }
@@ -105,11 +107,15 @@
 
 @media (max-width: 639px) {
   .container { gap: 14px; }
+  .email { display: none; }
+  .mailMobile { display: grid; }
+  .links { gap: 10px; }
+  .social { width: 40px; height: 40px; }
   .form { border-radius: 18px; }
   .field input, .field textarea { padding: 9px 12px; font-size: 16px; }
   .field ::placeholder { font-size: 13px; }
   .field textarea { min-height: 88px; }
-  .desk { --avatar-scale: 0.7; padding-top: 82px; }
+  .desk { --avatar-scale: 0.56; padding-top: 66px; }
   .bubble { padding: 7px 11px; font-size: 12.5px; }
 }
 

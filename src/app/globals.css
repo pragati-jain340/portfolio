@@ -255,7 +255,7 @@ html:has(.intro-loader) {
 
 @layer utilities {
   .portfolio-section {
-    padding-block: 48px;
+    padding-block: 64px;
   }
 
   @media (min-width: 768px) {

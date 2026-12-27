@@ -321,8 +321,8 @@
 }
 
 @media (max-width: 767px) {
-  .timeline { margin-top: 112px; }
-  .entries { gap: 126px; }
+  .timeline { margin-top: 96px; }
+  .entries { gap: 112px; }
   .track { left: 6px; top: 22px; }
   .entry { padding-left: 20px; }
   .point { left: 0; top: 16px; }
@@ -368,19 +368,19 @@
   .cardFooter { margin-top: 12px; }
   .certificateLink { padding: 5px 11px; font-size: 12px; }
   .certificateLink :global(.material-symbols-outlined) { font-size: 14px; }
-  .robotPosition { --avatar-scale: 0.78; top: -81px; right: 10px; width: 108px; height: 81px; }
-  .avatar { margin-top: 81px; }
-  .robotSpeech { right: calc(100% + 4px); bottom: 30px; max-width: min(215px, calc(100vw - 174px)); padding: 8px 12px; font-size: 12.5px; }
+  .robotPosition { --avatar-scale: 0.62; top: -64px; right: 10px; width: 86px; height: 64px; }
+  .avatar { margin-top: 64px; }
+  .robotSpeech { right: calc(100% + 4px); bottom: 22px; max-width: min(225px, calc(100vw - 152px)); padding: 8px 12px; font-size: 12.5px; }
 }
 
 @media (max-width: 359px) {
   /* A smaller Pragati leaves her speech bubble enough width. */
-  .timeline { margin-top: 118px; }
+  .timeline { margin-top: 102px; }
   .cardTop { flex-wrap: wrap; }
-  .entries { gap: 136px; }
-  .robotPosition { --avatar-scale: 0.68; top: -72px; width: 94px; height: 72px; }
-  .avatar { margin-top: 72px; }
-  .robotSpeech { bottom: 18px; max-width: calc(100vw - 150px); padding: 7px 10px; font-size: 12px; }
+  .entries { gap: 122px; }
+  .robotPosition { --avatar-scale: 0.55; top: -57px; width: 76px; height: 57px; }
+  .avatar { margin-top: 57px; }
+  .robotSpeech { bottom: 16px; max-width: calc(100vw - 134px); padding: 7px 10px; font-size: 12px; }
 }
 
 @media (min-width: 768px) {

@@ -181,6 +181,13 @@ export default function Contact() {
                 <span className="material-symbols-outlined" aria-hidden="true">{copied ? "check" : "content_copy"}</span>
               </button>
             </p>
+            <a
+              className={`${styles.social} ${styles.mailMobile}`}
+              href={`mailto:${contactInfo.email}`}
+              aria-label={`Email ${contactInfo.email}`}
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">mail</span>
+            </a>
             {socials.map((social) => (
               <a key={social.name} className={styles.social} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={social.icon} /></svg>
