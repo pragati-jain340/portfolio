@@ -8,8 +8,8 @@
   --timeline-surface: #f8fafc;
   --timeline-border: #e2e8f0;
   position: relative;
-  /* Room for the first speech bubble below the heading. */
-  margin-top: 104px;
+  /* Room for Pragati leaning on the top edge of the first card, beside the heading. */
+  margin-top: 136px;
 }
 
 :global(.dark) .timeline {
@@ -22,7 +22,7 @@
 
 .entries {
   display: grid;
-  gap: 96px;
+  gap: 132px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -64,31 +64,31 @@
   opacity: 0;
 }
 
-.robotPosition {
-  position: absolute;
-  top: -64px;
-  right: 4px;
-  z-index: 3;
-  width: 84px;
-  height: 84px;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px);
-  transition: opacity 300ms ease, transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+.cardShell {
+  position: relative;
+  isolation: isolate;
 }
 
-.entry[data-current="true"] .robotPosition { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+.robotPosition {
+  position: absolute;
+  top: -104px;
+  right: 20px;
+  z-index: 2;
+  width: 138px;
+  height: 104px;
+  pointer-events: none;
+}
+
+.entry[data-current="true"] .robotPosition { pointer-events: auto; }
+.entry:not([data-current="true"]) .robotButton { visibility: hidden; transition: visibility 0s 320ms; }
 .robotInteraction { position: relative; width: 100%; height: 100%; }
 .robotButton { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 18px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .robotButton:focus-visible { outline: 2px solid var(--timeline-accent); outline-offset: 3px; }
-.robotFace { transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1); }
-.robotInteraction[data-talking="true"] .robotFace { transform: translateY(-3px); }
-.robotMouth { transform-origin: 61px 65px; }
-.robotInteraction[data-talking="true"] .robotMouth { animation: robot-talk 260ms ease-in-out infinite; }
+/* The bottom of the button is the top edge of the card. */
+.avatar { --avatar-right: 0px; margin-top: 104px; }
 .robotSpeech {
   position: absolute;
-  right: 90px;
+  right: calc(100% + 4px);
   bottom: 32px;
   display: grid;
   gap: 4px;
@@ -173,6 +173,7 @@
 
 .card {
   position: relative;
+  z-index: 1;
   padding: clamp(20px, 3vw, 30px);
   border: 1px solid var(--timeline-border);
   border-top: 4px solid var(--card-accent);
@@ -321,7 +322,7 @@
 
 @media (max-width: 767px) {
   .timeline { margin-top: 112px; }
-  .entries { gap: 112px; }
+  .entries { gap: 126px; }
   .track { left: 6px; top: 22px; }
   .entry { padding-left: 20px; }
   .point { left: 0; top: 16px; }
@@ -367,20 +368,26 @@
   .cardFooter { margin-top: 12px; }
   .certificateLink { padding: 5px 11px; font-size: 12px; }
   .certificateLink :global(.material-symbols-outlined) { font-size: 14px; }
-  .robotPosition { top: -40px; right: 4px; width: 54px; height: 54px; }
-  .robotSpeech { right: 60px; bottom: 24px; max-width: min(240px, calc(100vw - 150px)); padding: 8px 12px; font-size: 12.5px; }
+  .robotPosition { --avatar-scale: 0.78; top: -81px; right: 10px; width: 108px; height: 81px; }
+  .avatar { margin-top: 81px; }
+  .robotSpeech { right: calc(100% + 4px); bottom: 30px; max-width: min(215px, calc(100vw - 174px)); padding: 8px 12px; font-size: 12.5px; }
 }
 
 @media (max-width: 359px) {
-  .timeline { margin-top: 132px; }
-  .entries { gap: 132px; }
+  /* A smaller Pragati leaves her speech bubble enough width. */
+  .timeline { margin-top: 118px; }
+  .cardTop { flex-wrap: wrap; }
+  .entries { gap: 136px; }
+  .robotPosition { --avatar-scale: 0.68; top: -72px; width: 94px; height: 72px; }
+  .avatar { margin-top: 72px; }
+  .robotSpeech { bottom: 18px; max-width: calc(100vw - 150px); padding: 7px 10px; font-size: 12px; }
 }
 
 @media (min-width: 768px) {
   .track { left: 50%; }
   .entry { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); padding-left: 0; }
-  .card { grid-column: 1; }
-  .entry:nth-child(even) .card { grid-column: 3; }
+  .cardShell { grid-column: 1; }
+  .entry:nth-child(even) .cardShell { grid-column: 3; }
   .point { left: calc(50% - 6px); }
   .entry::before { left: calc(50% - 32px); width: 32px; }
   .entry:nth-child(even)::before { left: 50%; }
@@ -388,11 +395,9 @@
 
 /* Left-hand cards are narrower than the bubble here, so theirs opens to the right, over the free column. */
 @media (min-width: 768px) and (max-width: 1099px) {
-  .timeline { margin-top: 124px; }
-  .entries { gap: 124px; }
   .entry:nth-child(odd) .robotSpeech {
     right: auto;
-    left: 90px;
+    left: calc(100% + 4px);
     border-radius: 16px 16px 16px 4px;
     transform-origin: bottom left;
   }

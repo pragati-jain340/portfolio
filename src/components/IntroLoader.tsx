@@ -1,21 +1,39 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createLineOfLight, LIGHT_DURATION, LIGHT_REVEAL, type LineOfLight } from "@/lib/line-of-light";
 import styles from "./IntroLoader.module.css";
 
 type PlaybackMode = "loading" | "playing" | "paused" | "ended" | "blocked" | "error";
 // Portrait screens get the 9:16 cut, everything else the 16:9 one.
 const PORTRAIT = "(orientation: portrait)";
+// Smallest first; browsers take the first one they can play. AV1 suits most, HEVC suits Apple devices.
+const FORMATS = [
+  { suffix: "-av1", type: 'video/mp4; codecs="av01.0.08M.10"' },
+  { suffix: "-hevc", type: 'video/mp4; codecs="hvc1.1.6.L120.90"' },
+  { suffix: "", type: "video/mp4" },
+];
 // Matches the caption that is part of both videos.
 const CAPTION = "Beyond the code. Discover the mind behind it.";
 
+// The film is down to its last stars here, so the exit starts while they are still moving.
+const EXIT_BEFORE_END = 0.5;
+
 export default function IntroLoader() {
-  const [phase, setPhase] = useState<"active" | "exiting" | "done">("active");
+  const [phase, setPhase] = useState<"active" | "opening" | "exiting" | "done">("active");
+  const [exit, setExit] = useState<"light" | "fade">("light");
   const [mode, setMode] = useState<PlaybackMode>("loading");
   const video = useRef<HTMLVideoElement>(null);
+  const still = useRef<HTMLImageElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const drawLight = useRef<LineOfLight | null>(null);
   const modeRef = useRef<PlaybackMode>("loading");
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finished = phase === "done";
+  const leaving = phase === "opening" || phase === "exiting";
+
+  // "opening" draws the line; "exiting" is when the site shows and starts its own entrance.
+  const leave = useCallback(() => setPhase((now) => (now === "active" ? "opening" : now)), []);
 
   const updateMode = useCallback((next: PlaybackMode) => {
     modeRef.current = next;
@@ -42,7 +60,7 @@ export default function IntroLoader() {
       attempted = true;
       if (media.ended) {
         updateMode("ended");
-        setPhase("exiting");
+        leave();
         return;
       }
       updateMode("loading");
@@ -68,7 +86,7 @@ export default function IntroLoader() {
       modeRef.current = "loading";
       media.pause();
     };
-  }, [finished, showFallback, updateMode]);
+  }, [finished, leave, showFallback, updateMode]);
 
   useEffect(() => {
     if (finished) return;
@@ -76,22 +94,63 @@ export default function IntroLoader() {
     const previousInert = content.map((element) => element.inert);
     content.forEach((element) => { element.inert = true; });
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPhase("exiting");
+      if (event.key === "Escape") leave();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       content.forEach((element, index) => { element.inert = previousInert[index]; });
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [finished]);
+  }, [finished, leave]);
 
   useEffect(() => {
-    if (phase !== "exiting") return;
-    video.current?.pause();
-    // Preserve the curtain's existing animation and safety net.
-    const timer = setTimeout(() => setPhase("done"), 2600);
-    return () => clearTimeout(timer);
-  }, [phase]);
+    // Built up front so compiling it never stutters the exit.
+    if (canvas.current) drawLight.current = createLineOfLight(canvas.current);
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "active" || mode !== "playing") return;
+    // A hidden first draw, so the exit does not hitch while the GPU warms up.
+    drawLight.current?.(0, 0, video.current);
+    let frame = 0;
+    const watch = () => {
+      const media = video.current;
+      if (media && media.duration - media.currentTime <= EXIT_BEFORE_END) leave();
+      else frame = requestAnimationFrame(watch);
+    };
+    frame = requestAnimationFrame(watch);
+    return () => cancelAnimationFrame(frame);
+  }, [leave, mode, phase]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    // Never leave the page covered, even if the animation stalls.
+    const timer = setTimeout(() => setPhase("done"), LIGHT_DURATION + 1500);
+    const draw = drawLight.current;
+    let last = 0;
+    let elapsed = 0;
+    const step = (now: number) => {
+      if (!draw) {
+        setExit("fade");
+        setPhase("exiting");
+        return;
+      }
+      // After a hiccup, carry on from where it was instead of jumping ahead.
+      if (last) elapsed += Math.min(now - last, 50);
+      last = now;
+      const progress = Math.min(elapsed / LIGHT_DURATION, 1);
+      draw(progress, elapsed / 1000, still.current ?? video.current);
+      if (canvas.current) canvas.current.dataset.on = "true";
+      if (progress >= 1) return setPhase("done");
+      if (progress >= LIGHT_REVEAL) setPhase((current) => (current === "opening" ? "exiting" : current));
+      frame = requestAnimationFrame(step);
+    };
+    let frame = requestAnimationFrame(step);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [leaving]);
 
   if (finished) return null;
   const showStill = mode === "error" || mode === "blocked";
@@ -102,12 +161,13 @@ export default function IntroLoader() {
       <div
         className={`intro-loader ${styles.shell}`}
         data-phase={phase}
+        data-exit={exit}
         data-playing={mode === "playing"}
         role="dialog"
         aria-modal="true"
         aria-labelledby="intro-caption"
         onAnimationEnd={(event) => {
-          if (phase === "exiting" && event.target === event.currentTarget) setPhase("done");
+          if (phase === "exiting" && exit === "fade" && event.target === event.currentTarget) setPhase("done");
         }}
       >
         <div className={`intro-loader__sheet ${styles.sheet}`}>
@@ -129,26 +189,31 @@ export default function IntroLoader() {
               }}
               onEnded={() => {
                 updateMode("ended");
-                setPhase("exiting");
+                leave();
               }}
               onError={() => showFallback("error")}
             >
-              <source src="/intro-mobile.mp4" type="video/mp4" media={PORTRAIT} />
-              <source src="/intro-desktop.mp4" type="video/mp4" />
+              {FORMATS.map(({ suffix, type }) => (
+                <source key={`mobile${suffix}`} src={`/intro-mobile${suffix}.mp4`} type={type} media={PORTRAIT} />
+              ))}
+              {FORMATS.map(({ suffix, type }) => (
+                <source key={`desktop${suffix}`} src={`/intro-desktop${suffix}.mp4`} type={type} />
+              ))}
             </video>
             {showStill && (
               <picture>
                 <source srcSet="/intro-mobile-still.webp" media={PORTRAIT} />
-                <img src="/intro-desktop-still.webp" alt="" className={styles.still} />
+                <img ref={still} src="/intro-desktop-still.webp" alt="" className={styles.still} />
               </picture>
             )}
           </div>
           <div className={styles.footer}>
-            <button type="button" className={`intro-loader__skip ${styles.enter}`} onClick={() => setPhase("exiting")}>
+            <button type="button" className={`intro-loader__skip ${styles.enter}`} onClick={leave}>
               {showStill || mode === "ended" ? "Explore portfolio" : "Skip intro"}
             </button>
           </div>
         </div>
+        <canvas ref={canvas} className={styles.light} aria-hidden="true" />
       </div>
     </>
   );

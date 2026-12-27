@@ -474,14 +474,7 @@
     badge-float 4s ease-in-out 900ms infinite alternate var(--float-state, running);
 }
 
-.hero[data-in-view="false"] .badgePrimary,
-.hero[data-in-view="false"] .badgeSecondary {
-  animation: none;
-  opacity: 0;
-}
-
-.hero[data-in-view="false"] .badgePrimary,
-.hero[data-in-view="false"] .badgeSecondary {
+.hero[data-in-view="false"] :is(.photoColumn, .contentColumn, .bigNameRow, .badgePrimary, .badgeSecondary) {
   animation: none;
   opacity: 0;
 }
@@ -501,7 +494,7 @@
 }
 
 @media (scripting: enabled) {
-  body:has(> :global(.intro-loader)[data-phase="active"]) .hero :is(.photoColumn, .contentColumn, .bigNameRow, .badgePrimary, .badgeSecondary) {
+  body:has(> :global(.intro-loader):is([data-phase="active"], [data-phase="opening"])) .hero :is(.photoColumn, .contentColumn, .bigNameRow, .badgePrimary, .badgeSecondary) {
     animation-play-state: paused;
   }
 }

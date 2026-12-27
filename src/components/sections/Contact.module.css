@@ -7,7 +7,6 @@
   --card: linear-gradient(125deg, #f8f9ff 0%, #e9ecfd 55%, #d9defb 100%);
   --success: #15803d;
   --error: #b91c1c;
-  padding-block: clamp(40px, 6vw, 80px);
   color-scheme: light;
 }
 
@@ -29,7 +28,10 @@
 .eyebrow::before { content: "/ "; }
 
 .heading { color: var(--text); font-size: clamp(28px, 4.5vw, 52px); font-weight: 900; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
-.heading span { color: var(--ink); }
+.headingWord { display: inline-block; white-space: nowrap; margin-right: 0.24em; }
+.headingWord:last-child { margin-right: 0; }
+.headingAccent { color: var(--ink); }
+.headingChar { display: inline-block; will-change: transform, opacity; }
 
 .lead { max-width: 40ch; margin: clamp(10px, 1.4vw, 16px) 0 clamp(14px, 1.8vw, 22px); color: var(--muted); font-size: clamp(14px, 1.3vw, 16px); line-height: 1.55; }
 
@@ -45,15 +47,14 @@
 .email button:hover { background: rgba(125, 137, 220, 0.18); }
 .email :global(.material-symbols-outlined) { font-size: 17px; }
 
-/* The robot stands on the edge of the message card */
-.desk { position: relative; min-width: 0; padding-top: 70px; }
-.robot { position: absolute; top: 0; right: clamp(12px, 3vw, 28px); z-index: 1; display: flex; align-items: flex-start; gap: 4px; pointer-events: none; }
-.figure { width: 84px; height: 84px; }
-.bubble { margin-top: 6px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 15px 15px 4px 15px; background: #fff; color: #171a2c; font-size: 13px; font-weight: 650; white-space: nowrap; transform-origin: 100% 100%; animation: contact-say 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+/* Pragati leans on the top edge of the message card */
+.desk { --avatar-scale: 0.78; position: relative; isolation: isolate; min-width: 0; padding-top: 92px; }
+.perch { --avatar-right: clamp(14px, 3vw, 28px); position: relative; z-index: 2; pointer-events: none; }
+.bubble { position: absolute; right: calc(var(--avatar-right) + 144px * var(--avatar-scale, 1)); bottom: calc(54px * var(--avatar-scale, 1)); padding: 8px 13px; border: 1px solid var(--line); border-radius: 15px 15px 4px 15px; background: #fff; color: #171a2c; font-size: 13px; font-weight: 650; width: max-content; max-width: calc(100vw - 60px - 144px * var(--avatar-scale, 1)); line-height: 1.4; transform-origin: 100% 100%; animation: contact-say 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 :global(.dark) .bubble { background: #252a4d; color: #f5f6f7; }
 @keyframes contact-say { from { opacity: 0; transform: scale(0.8) translateX(8px); } }
 
-.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px clamp(10px, 1.4vw, 16px); padding: clamp(16px, 2.4vw, 28px); border: 1px solid color-mix(in srgb, #525dc4 30%, transparent); border-radius: 22px; background: var(--card); box-shadow: 0 22px 46px -26px rgba(67, 77, 176, 0.55); }
+.form { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px clamp(10px, 1.4vw, 16px); padding: clamp(16px, 2.4vw, 28px); border: 1px solid color-mix(in srgb, #525dc4 30%, transparent); border-radius: 22px; background: var(--card); box-shadow: 0 22px 46px -26px rgba(67, 77, 176, 0.55); }
 
 .field { display: block; min-width: 0; color: var(--muted); font-size: 12.5px; font-weight: 650; transition: color 180ms ease; }
 .field:focus-within { color: var(--ink); }
@@ -108,8 +109,8 @@
   .field input, .field textarea { padding: 9px 12px; font-size: 16px; }
   .field ::placeholder { font-size: 13px; }
   .field textarea { min-height: 88px; }
-  .figure { width: 76px; height: 76px; }
-  .desk { padding-top: 64px; }
+  .desk { --avatar-scale: 0.7; padding-top: 82px; }
+  .bubble { padding: 7px 11px; font-size: 12.5px; }
 }
 
 @media (min-width: 860px) {

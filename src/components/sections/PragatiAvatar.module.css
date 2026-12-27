@@ -1,0 +1,51 @@
+/* --avatar-scale resizes every pose together; set it on any parent. */
+.avatar {
+  --w: calc(var(--pose-width) * var(--avatar-scale, 1));
+  position: absolute;
+  top: calc(var(--w) * -0.8 * var(--pose-line));
+  right: var(--avatar-right, 24px);
+  z-index: 2;
+  display: block;
+  width: var(--w);
+  aspect-ratio: 5 / 4;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The soft shadow her arms cast on the card. */
+.avatar::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--pose-line) * 100% - 1px);
+  left: 6%;
+  right: 4%;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(23 26 44 / 0.38), transparent);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+:global(.dark) .avatar::before { background: radial-gradient(closest-side, rgb(0 0 0 / 0.85), transparent); }
+.avatar[data-shown="true"]::before { opacity: 1; transition: opacity 300ms ease 420ms; }
+
+/* Hides whatever is below the card's edge until she is up, then lets her fingers fold over it. */
+.window {
+  display: block;
+  clip-path: inset(-20% -10% calc((1 - var(--pose-line)) * 100%) -10%);
+}
+.avatar[data-shown="true"] .window { clip-path: inset(-20% -10% -10% -10%); transition: clip-path 180ms ease-out 440ms; }
+
+.img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(calc(var(--pose-line) * 100%));
+  transition: transform 320ms cubic-bezier(0.5, 0, 0.75, 0);
+  animation: pose-swap 240ms ease-out;
+}
+.avatar[data-shown="true"] .img { transform: none; transition: transform 640ms cubic-bezier(0.3, 1.25, 0.5, 1); }
+
+/* Plays when the pose changes; her arms stay on the edge. */
+@keyframes pose-swap {
+  from { opacity: 0; scale: 1 0.97; }
+}

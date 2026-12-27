@@ -5,7 +5,6 @@
   --research-muted: #475569;
   display: grid;
   gap: 20px;
-  padding-block: clamp(52px, 5.5vw, 72px) clamp(32px, 4vw, 48px);
   scroll-margin-top: 0;
 }
 :global(.dark) .section {

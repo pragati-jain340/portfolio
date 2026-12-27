@@ -54,7 +54,7 @@ export default function Certifications() {
           className={styles.header}
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
+          viewport={{ once: false, margin: "-40px" }}
           transition={{ duration: 0.45, ease }}
         >
           <span className={styles.eyebrow}>Credentials &amp; Learning</span>
@@ -66,7 +66,7 @@ export default function Certifications() {
           className={styles.vault}
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
+          viewport={{ once: false, margin: "-40px" }}
           transition={{ duration: 0.5, ease }}
           onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
           onPointerLeave={() => setHovered(false)}

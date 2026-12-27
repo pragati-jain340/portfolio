@@ -4,6 +4,7 @@ import { useState, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { featuredProjects, projectTopics } from "@/data/featured-projects";
+import PragatiAvatar from "./PragatiAvatar";
 import styles from "./Projects.module.css";
 
 const filters = ["All projects", ...projectTopics] as const;
@@ -64,7 +65,7 @@ export default function Projects() {
         {visibleProjects.length} {visibleProjects.length === 1 ? "project" : "projects"} shown
       </p>
       <div id="project-gallery" className={styles.gallery}>
-        {visibleProjects.map((project) => (
+        {visibleProjects.map((project, index) => (
           <article key={project.id} className={styles.item}>
             <Link
               href={project.details ?? `/projects/${project.id}`}
@@ -97,6 +98,8 @@ export default function Projects() {
                 </span>
               </div>
             </Link>
+            {/* She points at the last card of the first row, beside the filters; CSS picks which one that is. */}
+            {(index === 1 || index === 2) && <PragatiAvatar pose="point" className={index === 1 ? styles.guideTwo : styles.guideThree} />}
           </article>
         ))}
       </div>

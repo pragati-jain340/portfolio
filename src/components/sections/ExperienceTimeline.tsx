@@ -157,74 +157,81 @@ export default function ExperienceTimeline({ experiences }: { experiences: Exper
           return (
             <li key={experience.id} className={styles.entry} style={accentStyle(experience.accent)} data-timeline-entry>
               <span className={styles.point} data-timeline-point aria-hidden="true" />
-              <article className={styles.card} data-expanded={isExpanded}>
+              <div className={styles.cardShell}>
                 <div className={styles.robotPosition}>
-                  <TimelineRobot lines={experience.robotLines} company={experience.company} active={index === currentIndex} />
+                  <TimelineRobot
+                    lines={experience.robotLines}
+                    company={experience.company}
+                    active={index === currentIndex}
+                    pose={experience.pose}
+                  />
                 </div>
-                <div className={styles.cardTop}>
-                  <span className={experience.logo ? styles.companyLogo : styles.icon} data-logo-style={experience.logoStyle}>
-                    {experience.logo ? (
-                      <Image src={experience.logo} alt={`${experience.company} logo`} width={48} height={48} className={styles.logoImage} />
-                    ) : (
-                      <span className="material-symbols-outlined" aria-hidden="true">work</span>
-                    )}
-                  </span>
-                  <span className={styles.period}>{experience.period}</span>
-                </div>
-                <h4 className={styles.role}>{experience.role}</h4>
-                <p className={styles.company}>{experience.company}</p>
-                {experience.description.length > 0 && (
-                  <>
-                    <ul className={styles.description} id={`exp-desc-${experience.id}`}>
-                      {experience.description.map((description, item) => (
-                        <li key={item} data-extra={item > 0 ? "true" : undefined}>
-                          {renderDescription(description)}
-                        </li>
-                      ))}
-                    </ul>
-                    {extraCount > 0 && (
-                      <button
-                        type="button"
-                        className={styles.expandButton}
-                        aria-expanded={isExpanded}
-                        aria-controls={`exp-desc-${experience.id}`}
-                        onClick={() => toggleExpanded(experience.id)}
-                      >
-                        <span>{isExpanded ? "Show less" : `Read more (+${extraCount})`}</span>
-                        <svg
-                          className={styles.expandChevron}
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                      </button>
-                    )}
-                  </>
-                )}
-                {experience.certificateUrl && (
-                  <div className={styles.cardFooter}>
-                    <a
-                      href={experience.certificateUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.certificateLink}
-                      aria-label={`View certificate for ${experience.role} at ${experience.company}`}
-                    >
-                      <span className="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
-                      <span>View Certificate</span>
-                      <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-                    </a>
+                <article className={styles.card} data-expanded={isExpanded}>
+                  <div className={styles.cardTop}>
+                    <span className={experience.logo ? styles.companyLogo : styles.icon} data-logo-style={experience.logoStyle}>
+                      {experience.logo ? (
+                        <Image src={experience.logo} alt={`${experience.company} logo`} width={48} height={48} className={styles.logoImage} />
+                      ) : (
+                        <span className="material-symbols-outlined" aria-hidden="true">work</span>
+                      )}
+                    </span>
+                    <span className={styles.period}>{experience.period}</span>
                   </div>
-                )}
-              </article>
+                  <h4 className={styles.role}>{experience.role}</h4>
+                  <p className={styles.company}>{experience.company}</p>
+                  {experience.description.length > 0 && (
+                    <>
+                      <ul className={styles.description} id={`exp-desc-${experience.id}`}>
+                        {experience.description.map((description, item) => (
+                          <li key={item} data-extra={item > 0 ? "true" : undefined}>
+                            {renderDescription(description)}
+                          </li>
+                        ))}
+                      </ul>
+                      {extraCount > 0 && (
+                        <button
+                          type="button"
+                          className={styles.expandButton}
+                          aria-expanded={isExpanded}
+                          aria-controls={`exp-desc-${experience.id}`}
+                          onClick={() => toggleExpanded(experience.id)}
+                        >
+                          <span>{isExpanded ? "Show less" : `Read more (+${extraCount})`}</span>
+                          <svg
+                            className={styles.expandChevron}
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="6 9 12 15 18 9" />
+                          </svg>
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {experience.certificateUrl && (
+                    <div className={styles.cardFooter}>
+                      <a
+                        href={experience.certificateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.certificateLink}
+                        aria-label={`View certificate for ${experience.role} at ${experience.company}`}
+                      >
+                        <span className="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
+                        <span>View Certificate</span>
+                        <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                      </a>
+                    </div>
+                  )}
+                </article>
+              </div>
             </li>
           );
         })}

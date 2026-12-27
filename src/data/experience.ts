@@ -1,3 +1,5 @@
+import type { PragatiPose } from "@/components/sections/PragatiAvatar";
+
 export interface Experience {
   id: string;
   role: string;
@@ -9,7 +11,9 @@ export interface Experience {
   accent: string;
   description: string[];
   certificateUrl?: string;
-  /** What the timeline robot says here: a new line on each hover, click or tap. */
+  /** How Pragati leans on this card. */
+  pose: PragatiPose;
+  /** What animated Pragati says here: a new line on each hover, click or tap. */
   robotLines: string[];
 }
 
@@ -22,10 +26,11 @@ export const experiences: Experience[] = [
     logoStyle: "roundel",
     period: "Jun 2026 – Sept 2026",
     accent: "#1c69d4",
+    pose: "laptop",
     robotLines: [
       "3 AI agent frameworks, 1 fair test. Guess who built the referee? 🏁",
       "The agents here had a flight recorder: every step, delay and failure got traced. ✈️",
-      "Plot twist: Pragati won a BMW Group hackathon six months before this internship. 🏆"
+      "Plot twist: I won a BMW Group hackathon six months before this internship. 🏆"
     ],
     description: [
       "Built an evaluation pipeline comparing AWS-managed agent harness, OpenAI Agents SDK and LangChain Deep Agents.",
@@ -41,6 +46,7 @@ export const experiences: Experience[] = [
     logo: "/logos/iit-bhu.png",
     period: "Dec 2025 – Apr 2026",
     accent: "#8f2744",
+    pose: "notes",
     robotLines: [
       "How do you turn a flat animal photo into a 3D body? That was the puzzle here. 🦊",
       "Also on the desk: teaching AI to spot landslides from space. 🛰️",
@@ -59,6 +65,7 @@ export const experiences: Experience[] = [
     logoStyle: "wordmark",
     period: "Nov 2025 – Apr 2026",
     accent: "#0d9488",
+    pose: "peek",
     robotLines: [
       "Meet a bot that joins your meeting, then turns the talk into user stories and code. 🤯",
       "Trending news goes in, a ready-made infographic comes out. 📰",
@@ -79,9 +86,10 @@ export const experiences: Experience[] = [
     logo: "/logos/mts-auv.png",
     period: "Aug 2024 – Dec 2026",
     accent: "#0e87b5",
+    pose: "drone",
     robotLines: [
       "GPS doesn't work underwater. So how does a robot know where it is? It looks! 🌊",
-      "My cousin is a submarine. Pragati worked on its eyesight. 🤿"
+      "No GPS, no problem — I worked on giving our underwater bot its eyesight. 🤿"
     ],
     description: [
       "Worked on computer vision modules for underwater autonomous vehicles including PnP localization and feature tracking."

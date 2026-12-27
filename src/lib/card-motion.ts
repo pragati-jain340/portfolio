@@ -9,18 +9,22 @@ export function followPointer(event: PointerEvent<HTMLElement>) {
 }
 
 /**
- * Marks each child with data-revealed the first time it scrolls into view. Returns the cleanup.
+ * Marks each child with data-revealed whenever it scrolls into view, and clears it
+ * once completely offscreen so the entrance animation replays on every visit.
  * data-enhanced on the list lets CSS hide unrevealed cards only when this script runs.
  */
 export function revealOnScroll(list: HTMLElement | null, threshold: number) {
   if (!list || !("IntersectionObserver" in window)) return;
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      (entry.target as HTMLElement).dataset.revealed = "true";
-      observer.unobserve(entry.target);
+      const target = entry.target as HTMLElement;
+      if (entry.intersectionRatio >= threshold) {
+        target.dataset.revealed = "true";
+      } else if (!entry.isIntersecting) {
+        delete target.dataset.revealed;
+      }
     });
-  }, { threshold });
+  }, { threshold: [0, threshold] });
   list.dataset.enhanced = "true";
   Array.from(list.children).forEach((card) => observer.observe(card));
   return () => observer.disconnect();

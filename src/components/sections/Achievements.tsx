@@ -53,11 +53,27 @@ export default function Achievements() {
   const [{ active, move }, setPile] = useState<{ active: number; move: Move | null }>({ active: 0, move: null });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [dealt, setDealt] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const swipeStart = useRef<number | null>(null);
   const inView = useInView(stage, { amount: 0.3 });
-  const dealt = useInView(stage, { amount: 0.3, once: true });
   const playing = inView && !hovered && !focused;
+
+  // Reset the photo pile only when completely offscreen so it fans out again on every visit without snapping while visible.
+  useEffect(() => {
+    const element = stage.current;
+    if (!element || !("IntersectionObserver" in window)) {
+      setDealt(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      if (entry.intersectionRatio >= 0.3) setDealt(true);
+      else if (!entry.isIntersecting) setDealt(false);
+    }, { threshold: [0, 0.3] });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const next = () => setPile(({ active: top }) => ({ active: (top + 1) % count, move: { index: top, to: "back" } }));
   const bringToTop = (index: number) => setPile({ active: index, move: { index, to: "top" } });
@@ -93,7 +109,7 @@ export default function Achievements() {
           className={styles.header}
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
+          viewport={{ once: false, margin: "-40px" }}
           transition={{ duration: 0.45, ease }}
         >
           <span className={styles.eyebrow}>Honors &amp; Recognition</span>

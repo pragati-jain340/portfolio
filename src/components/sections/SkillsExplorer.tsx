@@ -72,10 +72,13 @@ export default function SkillsExplorer({ categories }: { categories: SkillCatego
     if (!element || !("IntersectionObserver" in window)) return;
     element.dataset.enhanced = "true";
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      element.dataset.visible = "true";
-      observer.disconnect();
-    }, { threshold: 0.1 });
+      if (!entry) return;
+      if (entry.intersectionRatio >= 0.1) {
+        element.dataset.visible = "true";
+      } else if (!entry.isIntersecting) {
+        delete element.dataset.visible;
+      }
+    }, { threshold: [0, 0.1] });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);

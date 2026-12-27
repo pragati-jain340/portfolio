@@ -26,24 +26,9 @@ body {
 }
 
 /* Stars belong to the page, so they scroll with it and never slide behind text. */
-.stars {
-  position: absolute;
-  inset: 0;
-  z-index: -10;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  fill: rgb(82 93 196 / 0.65);
-  pointer-events: none;
-}
-
 /* Photos may slide past the screen edge without making the page wider. */
 main {
   overflow-x: clip;
-}
-
-.dark .stars {
-  fill: #fff;
 }
 
 html:has(.intro-loader) {
@@ -61,47 +46,20 @@ html:has(.intro-loader) {
   isolation: isolate;
 }
 
-.intro-loader::before,
-.intro-loader::after,
 .intro-loader__sheet {
   position: absolute;
   inset: 0;
-  transform-origin: top center;
-  will-change: transform;
-}
-
-.intro-loader::before,
-.intro-loader::after {
-  content: "";
-  z-index: -1;
-  background: #525dc4;
-}
-
-.intro-loader::after {
-  background: #dbdffa;
-}
-
-.intro-loader__sheet {
   overflow: hidden;
   background: #fcfcff;
 }
 
+/* IntroLoader draws the line of light; this fade is the fallback without WebGL. */
 .intro-loader[data-phase="exiting"] {
-  animation: intro-exit-complete 1.5s linear both;
+  pointer-events: none;
 }
 
-.intro-loader[data-phase="exiting"] .intro-loader__sheet,
-.intro-loader[data-phase="exiting"]::before,
-.intro-loader[data-phase="exiting"]::after {
-  animation: intro-curtain-lift 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.intro-loader[data-phase="exiting"]::after {
-  animation-delay: 70ms;
-}
-
-.intro-loader[data-phase="exiting"]::before {
-  animation-delay: 140ms;
+.intro-loader[data-phase="exiting"][data-exit="fade"] {
+  animation: intro-fade 600ms ease both;
 }
 
 .intro-loader[data-phase="exiting"] ~ nav {
@@ -127,15 +85,8 @@ html:has(.intro-loader) {
   outline-offset: 4px;
 }
 
-@keyframes intro-curtain-lift {
-  0% { transform: translate3d(0, 0, 0); border-radius: 0; }
-  50% { border-radius: 0 0 50% 50% / 0 0 22% 22%; }
-  100% { transform: translate3d(0, -105%, 0); border-radius: 0 0 50% 50% / 0 0 12% 12%; }
-}
-
-@keyframes intro-exit-complete {
-  from { pointer-events: auto; }
-  to { pointer-events: none; }
+@keyframes intro-fade {
+  to { opacity: 0; }
 }
 
 @keyframes intro-nav-reveal {
@@ -304,7 +255,13 @@ html:has(.intro-loader) {
 
 @layer utilities {
   .portfolio-section {
-    @apply border-t border-slate-200/70 py-12 md:py-24 dark:border-slate-800;
+    padding-block: 48px;
+  }
+
+  @media (min-width: 768px) {
+    .portfolio-section {
+      padding-block: 90px;
+    }
   }
 
   .glass {

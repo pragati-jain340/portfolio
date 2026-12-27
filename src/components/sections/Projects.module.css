@@ -6,7 +6,6 @@
   --project-selected: #eceffc;
   display: grid;
   gap: 20px;
-  padding-block: clamp(72px, 7.5vw, 108px) clamp(64px, 7vw, 100px);
   scroll-margin-top: 0;
 }
 
@@ -52,8 +51,15 @@
 }
 
 .item {
+  position: relative;
   min-width: 0;
 }
+
+/* Below these widths the filters need the space she would stand in. */
+.guideTwo, .guideThree { transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.card:hover ~ :is(.guideTwo, .guideThree) { translate: 0 -6px; }
+@media not ((min-width: 920px) and (max-width: 1023px)) { .guideTwo { display: none; } }
+@media (max-width: 1023px) { .guideThree { display: none; } }
 
 .card {
   --tilt-x: 0deg;
