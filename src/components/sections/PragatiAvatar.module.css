@@ -1,3 +1,10 @@
+/* An integer, so an interrupted reaction always reverses on whole frames. */
+@property --frame {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
 /* --avatar-scale resizes every pose together; set it on any parent. */
 .avatar {
   --w: calc(var(--pose-width) * var(--avatar-scale, 1));
@@ -35,17 +42,78 @@
 }
 .avatar[data-shown="true"] .window { clip-path: inset(-20% -10% -10% -10%); transition: clip-path 180ms ease-out 440ms; }
 
-.img {
+.figure {
   display: block;
-  width: 100%;
-  height: auto;
   transform: translateY(calc(var(--pose-line) * 100%));
   transition: transform 320ms cubic-bezier(0.5, 0, 0.75, 0);
-  animation: pose-swap 240ms ease-out;
 }
-.avatar[data-shown="true"] .img { transform: none; transition: transform 640ms cubic-bezier(0.3, 1.25, 0.5, 1); }
+.avatar[data-shown="true"] .figure { transform: none; transition: transform 640ms cubic-bezier(0.3, 1.25, 0.5, 1); }
 
-/* Plays when the pose changes; her arms stay on the edge. */
-@keyframes pose-swap {
-  from { opacity: 0; scale: 1 0.97; }
+.img { display: block; width: 100%; height: auto; }
+
+/* Breathing: everything stretches up from the card's edge, so her arms stay put. */
+.body { position: relative; display: block; transform-origin: 50% calc(var(--pose-line) * 100%); }
+
+/* The reaction film strip: twelve frames wide, moved one whole frame at a time. */
+.reel { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.body[data-ready="true"] .reel { visibility: visible; }
+.body[data-ready="true"] > .img { visibility: hidden; }
+.strip {
+  display: block;
+  width: 1200%;
+  max-width: none;
+  height: 100%;
+  transform: translateX(calc(var(--frame) * -100% / 12));
+}
+.avatar { --frame: 0; transition: --frame 380ms linear; }
+.avatar[data-reacting="true"] { --frame: 11; transition: --frame 420ms linear 60ms; }
+.avatar[data-touchable="true"] { pointer-events: auto; }
+
+/* Changing pose: down behind the card, then the usual spring back up. Her face resets while hidden. */
+.avatar[data-duck="true"] { --frame: 0; transition: --frame 0s linear 180ms; }
+.avatar[data-shown="true"][data-duck="true"] .figure { transform: translateY(calc(var(--pose-line) * 100%)); transition: transform 200ms cubic-bezier(0.5, 0, 0.9, 0.6); }
+.avatar[data-shown="true"][data-duck="true"] .window { clip-path: inset(-20% -10% calc((1 - var(--pose-line)) * 100%) -10%); transition: clip-path 90ms linear; }
+.avatar[data-duck="true"]::before { opacity: 0.35; }
+
+/* Her little message, beside her and just above the card. */
+.say {
+  position: absolute;
+  right: calc(100% - 4px);
+  bottom: calc((1 - var(--pose-line)) * 100% + 22px * var(--avatar-scale, 1));
+  width: max-content;
+  max-width: min(230px, calc(100vw - 100% - 90px));
+  padding: 8px 13px;
+  border: 1px solid rgba(82, 93, 196, 0.26);
+  border-radius: 15px 15px 4px 15px;
+  background: #fff;
+  color: #171a2c;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: left;
+  transform-origin: 100% 100%;
+  animation: pose-say 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+:global(.dark) .say { border-color: rgba(184, 193, 250, 0.2); background: #252a4d; color: #f5f6f7; }
+@keyframes pose-say {
+  from { opacity: 0; transform: scale(0.8) translateX(8px); }
+}
+@media (max-width: 639px) {
+  .say { padding: 7px 11px; font-size: 12.5px; }
+}
+@keyframes pose-breathe {
+  50% { transform: scaleY(1.012); }
+}
+@keyframes pose-talk {
+  30% { transform: scaleY(1.018) rotate(-0.5deg); }
+  70% { transform: scaleY(0.995) rotate(0.4deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .avatar[data-shown="true"] .body { animation: pose-breathe 3.8s ease-in-out infinite; }
+  .avatar[data-shown="true"][data-talking="true"] .body { animation: pose-talk 620ms ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar, .avatar[data-reacting="true"], .avatar[data-shown] .figure, .avatar[data-shown] .window { transition: none; }
+  .say { animation: none; }
 }

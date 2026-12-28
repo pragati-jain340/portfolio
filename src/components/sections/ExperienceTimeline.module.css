@@ -370,7 +370,8 @@
   .certificateLink :global(.material-symbols-outlined) { font-size: 14px; }
   .robotPosition { --avatar-scale: 0.62; top: -64px; right: 10px; width: 86px; height: 64px; }
   .avatar { margin-top: 64px; }
-  .robotSpeech { right: calc(100% + 4px); bottom: 22px; max-width: min(225px, calc(100vw - 152px)); padding: 8px 12px; font-size: 12.5px; }
+  .robotSpeech { right: calc(100% + 2px); bottom: 10px; gap: 1px; max-width: min(250px, calc(100vw - 144px)); padding: 5px 9px; border-radius: 12px 12px 3px 12px; font-size: 11.5px; line-height: 1.32; }
+  .robotSpeech small { font-size: 10px; }
 }
 
 @media (max-width: 359px) {
@@ -380,7 +381,7 @@
   .entries { gap: 122px; }
   .robotPosition { --avatar-scale: 0.55; top: -57px; width: 76px; height: 57px; }
   .avatar { margin-top: 57px; }
-  .robotSpeech { bottom: 16px; max-width: calc(100vw - 134px); padding: 7px 10px; font-size: 12px; }
+  .robotSpeech { bottom: 6px; max-width: calc(100vw - 130px); padding: 5px 8px; font-size: 11px; }
 }
 
 @media (min-width: 768px) {

@@ -127,7 +127,7 @@ export default function Contact() {
     }
   }
 
-  const robotLine = robotLines[status] ?? robotLines[field] ?? "Hi! Leave a message here.";
+  const robotLine = robotLines[status] ?? robotLines[field];
   const avatarPose: PragatiPose = contactPoses[status] ?? contactPoses[field] ?? "wave";
 
   return (
@@ -198,8 +198,8 @@ export default function Contact() {
 
         <motion.div className={styles.desk} {...reveal(36)}>
           <div className={styles.perch} aria-hidden="true">
-            <span key={robotLine} className={styles.bubble}>{robotLine}</span>
-            <PragatiAvatar pose={avatarPose} />
+            {robotLine && <span key={robotLine} className={styles.bubble}>{robotLine}</span>}
+            <PragatiAvatar pose={avatarPose} still />
           </div>
           <form
             onSubmit={handleSubmit}
@@ -209,7 +209,10 @@ export default function Contact() {
               setField(name);
               if (status !== "loading") setStatus("idle");
             }}
-            onBlur={() => setField("")}
+            onBlur={(event) => {
+              // Moving between fields must not flash the greeting pose in between.
+              if (!event.currentTarget.contains(event.relatedTarget)) setField("");
+            }}
             className={styles.form}
           >
             <input type="hidden" name="access_key" value={process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? ""} />

@@ -38,7 +38,7 @@ export default function Resume() {
 
           {/* Skills */}
           <section className="glass-card relative rounded-2xl sm:rounded-3xl px-4 py-5 sm:px-8 md:px-12 md:py-8 [--avatar-right:20px] sm:[--avatar-right:48px] max-md:[--avatar-scale:0.74]" id="skills" aria-labelledby="skills-title">
-            <PragatiAvatar pose="thinking" />
+            <PragatiAvatar pose="thinking" says="Which skill first? Pick one!" />
             <div className="mb-4 sm:mb-5 flex items-center gap-3 sm:gap-4">
               <span className="material-symbols-outlined text-primary text-2xl sm:text-3xl" aria-hidden="true">military_tech</span>
               <h3 id="skills-title" className="text-xl sm:text-2xl md:text-3xl font-bold">Skills &amp; Expertise</h3>

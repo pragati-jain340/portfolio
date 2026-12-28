@@ -13,6 +13,7 @@ const INITIAL_VISIBLE_COUNT = 5;
 export default function Projects() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All projects");
   const [showAll, setShowAll] = useState(false);
+  const [guideHovered, setGuideHovered] = useState(false);
   const projects = filter === "All projects"
     ? featuredProjects
     : featuredProjects.filter((project) => project.topic === filter);
@@ -66,7 +67,14 @@ export default function Projects() {
       </p>
       <div id="project-gallery" className={styles.gallery}>
         {visibleProjects.map((project, index) => (
-          <article key={project.id} className={styles.item}>
+          <article
+            key={project.id}
+            className={styles.item}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse" && (index === 1 || index === 2)) setGuideHovered(true);
+            }}
+            onPointerLeave={() => setGuideHovered(false)}
+          >
             <Link
               href={project.details ?? `/projects/${project.id}`}
               aria-labelledby={`project-title-${project.id}`}
@@ -99,7 +107,7 @@ export default function Projects() {
               </div>
             </Link>
             {/* She points at the last card of the first row, beside the filters; CSS picks which one that is. */}
-            {(index === 1 || index === 2) && <PragatiAvatar pose="point" className={index === 1 ? styles.guideTwo : styles.guideThree} />}
+            {(index === 1 || index === 2) && <PragatiAvatar pose="point" reacting={guideHovered} className={index === 1 ? styles.guideTwo : styles.guideThree} />}
           </article>
         ))}
       </div>

@@ -112,7 +112,7 @@ export default function TimelineRobot({ lines, company, active, pose }: Timeline
         }}
         aria-label={`Hear another fact about ${company}`}
       >
-        <PragatiAvatar pose={pose} shown={active} className={styles.avatar} />
+        <PragatiAvatar pose={pose} shown={active} reacting={speaking} talking={talking} className={styles.avatar} />
       </button>
       <span className={styles.robotSpeech} aria-hidden="true">
         {active && turn > 0 && <Speech key={turn} text={line} hint={!clicked && lines.length > 1} onDone={finishTyping} />}
