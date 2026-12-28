@@ -130,15 +130,19 @@ function findOccupied(origin: DOMRect): Box[] {
 function placeSkyItems(): SkyItem[] {
   const origin = document.body.getBoundingClientRect();
   const occupied = findOccupied(origin);
-  // Airy grid so background objects stay subtle and never crowd cards.
-  const cell = origin.width < 640 ? 180 : 275;
+  const isMobile = origin.width < 640;
+  // Airy grid on desktop/tablet; slightly more objects in mobile's open gaps.
+  const cell = isMobile ? 135 : 275;
+  const skipChance = isMobile ? 0.22 : 0.44;
+  const spread = isMobile ? 0.55 : SPREAD;
+  const gap = isMobile ? 14 : GAP;
   const items: SkyItem[] = [];
   let iconCursor = 0;
 
   for (let row = 0; row * cell < origin.height; row++) {
     for (let column = 0; column * cell < origin.width; column++) {
       const random = seeded(row * 1009 + column * 9176 + 7);
-      if (random() < 0.44) continue;
+      if (random() < skipChance) continue;
 
       // ~55% domain objects (replacing most stars), ~45% delicate stars/dots.
       const pickRoll = random();
@@ -172,10 +176,10 @@ function placeSkyItems(): SkyItem[] {
       for (let attempt = 0; attempt < 8; attempt++) {
         const rawX = (column + random()) * cell;
         const rawY = (row + random()) * cell;
-        const space = r + GAP;
+        const space = r + gap;
         if (rawX < r + 6 || rawX > origin.width - r - 6 || rawY > origin.height - r - 4) continue;
         if (occupied.some((box) => rawX > box.left - space && rawX < box.right + space && rawY > box.top - space && rawY < box.bottom + space)) continue;
-        if (items.some((item) => Math.hypot(item.x - rawX, item.y - rawY) < cell * SPREAD)) continue;
+        if (items.some((item) => Math.hypot(item.x - rawX, item.y - rawY) < cell * spread)) continue;
         const x = Math.round(rawX);
         const y = Math.round(rawY);
         items.push({
